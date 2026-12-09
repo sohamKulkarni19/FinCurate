@@ -18,7 +18,24 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const marginLeftClass = mounted && isCollapsed ? 'ml-0 md:ml-20' : 'ml-0 md:ml-64';
 
   return (
-    <div className="flex min-h-screen overflow-x-clip bg-[#0c0d0f] text-[#f2f1ec]">
+    <div className="relative flex min-h-screen overflow-x-clip bg-[#08090b] text-[#f2f1ec]">
+      {/* Tactile ambient backdrop layers: subtle instrument dot-grid, overhead sheen, and micro-grain */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 bg-instrument-grid opacity-80"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 75% 35% at 50% -5%, rgba(46,168,156,0.13), transparent 70%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 bg-film-grain"
+      />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#191c21] focus:border focus:border-[#2ea89c] focus:text-[#f2f1ec] focus:text-sm focus:font-medium"
@@ -29,10 +46,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <Sidebar />
 
       <div
-        className={`flex-1 flex flex-col min-w-0 ${marginLeftClass} transition-[margin] duration-200 ease-out motion-reduce:transition-none`}
+        className={`relative z-10 flex-1 flex flex-col min-w-0 ${marginLeftClass} transition-[margin] duration-200 ease-out motion-reduce:transition-none`}
       >
         {/* Mobile Sticky Header */}
-        <header className="md:hidden sticky top-0 z-30 flex items-center justify-between gap-2 px-3 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] bg-[#0f1114]/95 border-b border-[#23262d]">
+        <header className="md:hidden sticky top-0 z-30 flex items-center justify-between gap-2 px-3 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] bg-[#0c0e12]/95 border-b border-[#232730]">
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"

@@ -42,9 +42,9 @@ export default function CreditsPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
         {/* Creator Profile Card */}
-        <div className="md:col-span-2 bg-[#121417] border border-[#23262d] p-5 sm:p-7 rounded-xl">
+        <div className="md:col-span-2 instrument-panel p-5 sm:p-7 rounded-xl">
           <div className="flex items-center gap-3.5 mb-5">
-            <div className="w-11 h-11 rounded-lg bg-[#191c21] border border-[#323640] text-[#34b89a] font-num font-semibold text-base flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-lg bg-[#1b1f27] border border-[#343a47] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] text-[#34b89a] font-num font-semibold text-base flex items-center justify-center shrink-0">
               SK
             </div>
             <div>
@@ -59,9 +59,9 @@ export default function CreditsPage() {
             FinCurate 2.0 is built to surface transparent, signup-free analytics for Indian mutual fund schemes, pairing rolling SIP/Lumpsum XIRR calculations with risk-adjusted metrics like Sortino, Beta, Alpha, and Nifty 50 capture ratios.
           </p>
 
-          <div className="p-4 bg-[#0f1114] border border-[#23262d] rounded-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="p-4 bg-[#0c0e12] border border-[#232730] rounded-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="p-2 rounded-md bg-[#121417] border border-[#23262d] text-[#a2a6b0] shrink-0">
+              <div className="p-2 rounded-md bg-[#13161b] border border-[#232730] text-[#a2a6b0] shrink-0">
                 <Mail size={16} />
               </div>
               <div className="min-w-0">
@@ -99,7 +99,7 @@ export default function CreditsPage() {
         </div>
 
         {/* Project Scope Card */}
-        <div className="bg-[#121417] border border-[#23262d] p-5 sm:p-6 rounded-xl flex flex-col justify-between">
+        <div className="instrument-panel p-5 sm:p-6 rounded-xl flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2 text-[#2ea89c] mb-4">
               <Layers size={16} />
@@ -129,21 +129,21 @@ export default function CreditsPage() {
             </ul>
           </div>
 
-          <div className="mt-6 pt-4 border-t border-[#23262d]">
+          <div className="mt-6 pt-4 border-t border-[#232730]">
             <span className="text-[11px] text-[#8a8f9b] font-num">Version 2.0 · Active</span>
           </div>
         </div>
       </div>
 
       {/* Data Sources */}
-      <section className="bg-[#121417] border border-[#23262d] p-5 sm:p-7 rounded-xl">
+      <section className="instrument-panel p-5 sm:p-7 rounded-xl">
         <h2 className="text-base sm:text-lg font-semibold text-[#f2f1ec] mb-5 flex items-center gap-2">
           <Database size={17} className="text-[#2ea89c]" />
           <span>Data Sources &amp; Stack</span>
         </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div className="p-4 bg-[#0f1114] border border-[#23262d] rounded-lg">
+          <div className="p-4 bg-[#0c0e12] border border-[#232730] rounded-lg">
             <h3 className="flex items-center gap-2 mb-2 text-[#34b89a] font-medium text-sm">
               <BarChart3 size={15} />
               <span>NAV &amp; Scheme Master</span>
@@ -153,7 +153,7 @@ export default function CreditsPage() {
             </p>
           </div>
 
-          <div className="p-4 bg-[#0f1114] border border-[#23262d] rounded-lg">
+          <div className="p-4 bg-[#0c0e12] border border-[#232730] rounded-lg">
             <h3 className="flex items-center gap-2 mb-2 text-[#34b89a] font-medium text-sm">
               <ShieldCheck size={15} />
               <span>Benchmark Index</span>

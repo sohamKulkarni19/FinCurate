@@ -33,9 +33,9 @@ export function ChartTooltip({
     label !== undefined && formatLabel ? formatLabel(label) : String(label ?? '');
 
   return (
-    <div className="bg-[#191c21] border border-[#323640] rounded-lg px-3 py-2.5 shadow-lg min-w-[160px] max-w-[280px]">
+    <div className="bg-[#1b1f27] border border-[#343a47] rounded-lg px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_12px_28px_-8px_rgba(0,0,0,0.85)] min-w-[165px] max-w-[290px]">
       {formattedHeader && (
-        <div className="text-[11px] font-medium text-[#8a8f9b] pb-1.5 mb-1.5 border-b border-[#23262d] font-num">
+        <div className="text-[11px] font-medium text-[#8a8f9b] pb-1.5 mb-1.5 border-b border-[#232730] font-num">
           {formattedHeader}
         </div>
       )}

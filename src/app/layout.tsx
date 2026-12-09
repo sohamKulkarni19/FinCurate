@@ -24,7 +24,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0c0d0f",
+  themeColor: "#08090b",
 };
 
 export default function RootLayout({
@@ -35,7 +35,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body
-        className={`${publicSans.className} ${publicSans.variable} ${jetbrainsMono.variable} bg-[#0c0d0f] text-[#f2f1ec] antialiased selection:bg-[#2ea89c]/25 selection:text-[#f2f1ec]`}
+        className={`${publicSans.className} ${publicSans.variable} ${jetbrainsMono.variable} bg-[#08090b] text-[#f2f1ec] antialiased selection:bg-[#2ea89c]/25 selection:text-[#f2f1ec]`}
       >
         <AppShell>{children}</AppShell>
       </body>

@@ -86,16 +86,16 @@ export default function FundChart({ data }: FundChartProps) {
             {formatPctPoints(displayReturn)}
           </span>
         </div>
-        <div className="grid grid-cols-3 sm:flex sm:flex-wrap bg-[#0f1114] border border-[#23262d] rounded-lg p-0.5 gap-0.5 w-full sm:w-auto">
+        <div className="grid grid-cols-3 sm:flex sm:flex-wrap bg-[#0c0e12] border border-[#232730] rounded-lg p-0.5 gap-0.5 w-full sm:w-auto">
           {DURATIONS.map((dur) => (
             <button
               key={dur}
               type="button"
               aria-pressed={duration === dur}
               onClick={() => setDuration(dur)}
-              className={`min-h-[44px] md:min-h-[34px] [@media(pointer:coarse)]:min-h-[44px] px-3 py-1 rounded-md text-xs font-num font-medium transition-colors cursor-pointer ${
+              className={`min-h-[44px] md:min-h-[34px] [@media(pointer:coarse)]:min-h-[44px] px-3 py-1 rounded-md text-xs font-num font-medium transition-all cursor-pointer ${
                 duration === dur
-                  ? 'bg-[#191c21] border border-[#323640] text-[#f2f1ec]'
+                  ? 'anodized-active text-[#f2f1ec]'
                   : 'text-[#a2a6b0] hover:text-[#f2f1ec] border border-transparent'
               }`}
             >

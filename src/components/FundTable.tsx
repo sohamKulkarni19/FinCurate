@@ -7,6 +7,7 @@ import { filterSchemes, FilterOptions } from '@/app/actions/filter';
 import { useDebounce } from '@/hooks/useDebounce';
 import ShortlistButton from '@/components/ShortlistButton';
 import {
+  isValidNumber,
   formatCapturePct,
   formatPct,
   formatNum,
@@ -438,10 +439,10 @@ export default function FundTable() {
               key={preset.id}
               type="button"
               onClick={() => applyPreset(preset)}
-              className={`min-h-[40px] sm:min-h-[32px] px-3 rounded-lg text-xs font-medium border whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
+              className={`min-h-[40px] sm:min-h-[32px] px-3 rounded-lg text-xs font-medium border whitespace-nowrap transition-all cursor-pointer shrink-0 ${
                 isActive
-                  ? 'bg-[#191c21] border-[#2ea89c] text-[#f2f1ec]'
-                  : 'bg-[#121417] border-[#23262d] text-[#a2a6b0] hover:text-[#f2f1ec] hover:border-[#323640]'
+                  ? 'anodized-active border-[#2ea89c] text-[#f2f1ec]'
+                  : 'bg-[#13161b] border-[#232730] text-[#a2a6b0] hover:text-[#f2f1ec] hover:border-[#343a47]'
               }`}
             >
               {preset.label}
@@ -451,7 +452,7 @@ export default function FundTable() {
       </div>
 
       {/* Distilled Control Ribbon */}
-      <div className="p-2.5 sm:p-3 rounded-xl bg-[#0f1114] border border-[#23262d] mb-4 space-y-2.5">
+      <div className="instrument-panel p-2.5 sm:p-3 rounded-xl mb-4 space-y-2.5">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5">
           {/* Search Input */}
           <div className="relative flex-1 min-w-0">
@@ -484,7 +485,7 @@ export default function FundTable() {
           <div
             role="group"
             aria-label="Filter by scheme plan"
-            className="grid grid-cols-3 sm:inline-flex bg-[#121417] border border-[#23262d] rounded-lg p-0.5 shrink-0"
+            className="grid grid-cols-3 sm:inline-flex bg-[#0c0e12] border border-[#232730] rounded-lg p-0.5 shrink-0"
           >
             {(['all', 'direct', 'regular'] as const).map((planKey) => (
               <button
@@ -498,9 +499,9 @@ export default function FundTable() {
                     page: 1,
                   }))
                 }
-                className={`min-h-[42px] lg:min-h-[34px] [@media(pointer:coarse)]:min-h-[44px] px-3 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                className={`min-h-[42px] lg:min-h-[34px] [@media(pointer:coarse)]:min-h-[44px] px-3 rounded-md text-xs font-medium transition-all cursor-pointer ${
                   currentPlan === planKey
-                    ? 'bg-[#191c21] text-[#f2f1ec] border border-[#323640]'
+                    ? 'anodized-active text-[#f2f1ec]'
                     : 'text-[#a2a6b0] hover:text-[#f2f1ec] border border-transparent'
                 }`}
               >
@@ -793,17 +794,17 @@ export default function FundTable() {
           )}
         </div>
 
-        <div className="hidden md:inline-flex items-center bg-[#0f1114] border border-[#23262d] rounded-lg p-0.5">
+        <div className="hidden md:inline-flex items-center bg-[#0c0e12] border border-[#232730] rounded-lg p-0.5">
           {(['comfortable', 'compact'] as const).map((mode) => (
             <button
               key={mode}
               type="button"
               aria-pressed={density === mode}
               onClick={() => setDensity(mode)}
-              className={`px-2.5 py-1 rounded text-[11px] font-medium capitalize transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 rounded text-[11px] font-medium capitalize transition-all cursor-pointer ${
                 density === mode
-                  ? 'bg-[#191c21] text-[#f2f1ec]'
-                  : 'text-[#8a8f9b] hover:text-[#f2f1ec]'
+                  ? 'anodized-active text-[#f2f1ec]'
+                  : 'text-[#8a8f9b] hover:text-[#f2f1ec] border border-transparent'
               }`}
             >
               {mode}
@@ -838,7 +839,7 @@ export default function FundTable() {
           Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
-              className="rounded-xl border border-[#23262d] bg-[#121417] p-4 animate-pulse space-y-3"
+              className="instrument-panel rounded-xl p-4 animate-pulse space-y-3"
             >
               <div className="h-4 bg-[#191c21] rounded w-3/4" />
               <div className="h-3 bg-[#191c21] rounded w-1/2" />
@@ -850,7 +851,7 @@ export default function FundTable() {
             </div>
           ))
         ) : !loading && schemes.length === 0 && !errorMsg ? (
-          <div className="rounded-xl border border-[#23262d] bg-[#121417] p-8 text-center space-y-3">
+          <div className="instrument-panel rounded-xl p-8 text-center space-y-3">
             <p className="text-sm text-[#a2a6b0]">No schemes match your active filters.</p>
             {hasActiveFilters && (
               <button
@@ -870,7 +871,7 @@ export default function FundTable() {
               return (
                 <article
                   key={scheme.id}
-                  className="rounded-xl border border-[#23262d] bg-[#121417] p-4 space-y-3"
+                  className="instrument-panel rounded-xl p-4 space-y-3"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
@@ -961,13 +962,33 @@ export default function FundTable() {
                         <span className="text-[#8a8f9b]">Info Ratio</span>
                         <span className="text-[#f2f1ec] font-num">{formatNum(scheme.informationRatio)}</span>
                       </div>
-                      <div className="flex justify-between bg-[#0f1114] border border-[#23262d] rounded-md px-2.5 py-1.5">
-                        <span className="text-[#8a8f9b]">Up Capture</span>
-                        <span className="text-[#f2f1ec] font-num">{formatCapturePct(scheme.upsideCapture)}</span>
+                      <div className="bg-[#0c0e12] border border-[#232730] rounded-md px-2.5 py-1.5 space-y-1">
+                        <div className="flex justify-between">
+                          <span className="text-[#8a8f9b]">Up Capture</span>
+                          <span className="text-[#f2f1ec] font-num">{formatCapturePct(scheme.upsideCapture)}</span>
+                        </div>
+                        {isValidNumber(scheme.upsideCapture) && (
+                          <div className="h-1 w-full rounded-full bg-[#13161b] overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-[#34b89a]"
+                              style={{ width: `${Math.min(100, Math.max(0, (scheme.upsideCapture / 150) * 100))}%` }}
+                            />
+                          </div>
+                        )}
                       </div>
-                      <div className="flex justify-between bg-[#0f1114] border border-[#23262d] rounded-md px-2.5 py-1.5">
-                        <span className="text-[#8a8f9b]">Down Capture</span>
-                        <span className="text-[#f2f1ec] font-num">{formatCapturePct(scheme.downsideCapture)}</span>
+                      <div className="bg-[#0c0e12] border border-[#232730] rounded-md px-2.5 py-1.5 space-y-1">
+                        <div className="flex justify-between">
+                          <span className="text-[#8a8f9b]">Down Capture</span>
+                          <span className="text-[#f2f1ec] font-num">{formatCapturePct(scheme.downsideCapture)}</span>
+                        </div>
+                        {isValidNumber(scheme.downsideCapture) && (
+                          <div className="h-1 w-full rounded-full bg-[#13161b] overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-[#d96b78]"
+                              style={{ width: `${Math.min(100, Math.max(0, (scheme.downsideCapture / 150) * 100))}%` }}
+                            />
+                          </div>
+                        )}
                       </div>
                     </div>
                   </details>
@@ -979,7 +1000,7 @@ export default function FundTable() {
       </div>
 
       {/* Precision Financial Ledger Table (>= md / >= 768px) */}
-      <div className="hidden md:block relative rounded-t-xl border border-[#23262d] bg-[#121417] overflow-hidden">
+      <div className="hidden md:block relative instrument-panel rounded-t-xl overflow-hidden">
         {loading && schemes.length > 0 && (
           <div className="absolute top-0 inset-x-0 h-0.5 bg-[#2ea89c]/20 overflow-hidden z-30">
             <div className="h-full w-1/3 bg-[#2ea89c] animate-pulse" />
@@ -987,31 +1008,31 @@ export default function FundTable() {
         )}
         <div className="overflow-x-auto custom-scrollbar max-h-[75vh]">
           <table className="w-full text-left border-collapse">
-            <thead className="sticky top-0 z-20 bg-[#0f1114]">
+            <thead className="sticky top-0 z-20 bg-[#0c0e12]">
               {/* Grouped Column Super-Header */}
-              <tr className="text-[10px] font-semibold uppercase tracking-[0.09em] text-[#8a8f9b] border-b border-[#23262d]">
+              <tr className="text-[10px] font-semibold uppercase tracking-[0.09em] text-[#8a8f9b] border-b border-[#232730]">
                 <th
                   scope="colgroup"
-                  className="sticky left-0 bg-[#0f1114] z-30 py-2 px-4 border-r border-[#23262d]"
+                  className="sticky left-0 bg-[#0c0e12] z-30 py-2 px-4 border-r border-[#232730]"
                 >
                   Scheme
                 </th>
-                <th scope="colgroup" colSpan={3} className="py-2 px-3 text-right border-l border-[#23262d]">
+                <th scope="colgroup" colSpan={3} className="py-2 px-3 text-right border-l border-[#232730]">
                   Annualized Returns
                 </th>
-                <th scope="colgroup" colSpan={4} className="py-2 px-3 text-right border-l border-[#23262d]">
+                <th scope="colgroup" colSpan={4} className="py-2 px-3 text-right border-l border-[#232730]">
                   Risk-Adjusted (vs 6% RF)
                 </th>
-                <th scope="colgroup" colSpan={3} className="py-2 px-3 text-right border-l border-[#23262d]">
+                <th scope="colgroup" colSpan={3} className="py-2 px-3 text-right border-l border-[#232730]">
                   Nifty 50 Capture
                 </th>
               </tr>
 
               {/* Sortable Metric Headers */}
-              <tr className="text-[11px] font-medium text-[#a2a6b0] uppercase tracking-wider border-b border-[#23262d] select-none">
+              <tr className="text-[11px] font-medium text-[#a2a6b0] uppercase tracking-wider border-b border-[#232730] select-none">
                 <th
                   scope="col"
-                  className="sticky left-0 bg-[#0f1114] z-30 py-2.5 px-4 min-w-[270px] max-w-[350px] border-r border-[#23262d]"
+                  className="sticky left-0 bg-[#0c0e12] z-30 py-2.5 px-4 min-w-[270px] max-w-[350px] border-r border-[#232730]"
                 >
                   Fund Name
                 </th>
@@ -1057,7 +1078,7 @@ export default function FundTable() {
               {loading && schemes.length === 0 ? (
                 Array.from({ length: 8 }).map((_, idx) => (
                   <tr key={idx} className="animate-pulse">
-                    <td className="sticky left-0 bg-[#121417] z-10 py-3 px-4 border-r border-[#23262d]">
+                    <td className="sticky left-0 bg-[#13161b] z-10 py-3 px-4 border-r border-[#232730]">
                       <div className="h-4 bg-[#191c21] rounded w-4/5 mb-1.5" />
                       <div className="h-3 bg-[#191c21] rounded w-1/2" />
                     </td>
@@ -1088,9 +1109,9 @@ export default function FundTable() {
                 schemes.map((scheme) => {
                   const meta = parseSchemeMeta(scheme.name);
                   return (
-                    <tr key={scheme.id} className="hover:bg-[#191c21] transition-colors group">
+                    <tr key={scheme.id} className="hover:bg-[#1b1f27] transition-colors group">
                       <td
-                        className={`sticky left-0 bg-[#121417] group-hover:bg-[#191c21] z-10 ${stickyPad} border-r border-[#23262d] transition-colors`}
+                        className={`sticky left-0 bg-[#13161b] group-hover:bg-[#1b1f27] z-10 ${stickyPad} border-r border-[#232730] transition-colors`}
                       >
                         <div className="flex items-start justify-between gap-2.5">
                           <div className="min-w-0 flex-1">
@@ -1152,11 +1173,27 @@ export default function FundTable() {
                         {formatPct(scheme.alpha, true)}
                       </td>
 
-                      <td className={`${cellPad} text-right text-[#f2f1ec] font-num border-l border-[#23262d]`}>
-                        {formatCapturePct(scheme.upsideCapture)}
+                      <td className={`${cellPad} text-right text-[#f2f1ec] font-num border-l border-[#232730]`}>
+                        <div>{formatCapturePct(scheme.upsideCapture)}</div>
+                        {isValidNumber(scheme.upsideCapture) && (
+                          <div className="w-14 h-1 rounded-full bg-[#0c0e12] border border-[#232730]/80 overflow-hidden ml-auto mt-1">
+                            <div
+                              className="h-full rounded-full bg-[#34b89a]"
+                              style={{ width: `${Math.min(100, Math.max(0, (scheme.upsideCapture / 150) * 100))}%` }}
+                            />
+                          </div>
+                        )}
                       </td>
                       <td className={`${cellPad} text-right text-[#f2f1ec] font-num`}>
-                        {formatCapturePct(scheme.downsideCapture)}
+                        <div>{formatCapturePct(scheme.downsideCapture)}</div>
+                        {isValidNumber(scheme.downsideCapture) && (
+                          <div className="w-14 h-1 rounded-full bg-[#0c0e12] border border-[#232730]/80 overflow-hidden ml-auto mt-1">
+                            <div
+                              className="h-full rounded-full bg-[#d96b78]"
+                              style={{ width: `${Math.min(100, Math.max(0, (scheme.downsideCapture / 150) * 100))}%` }}
+                            />
+                          </div>
+                        )}
                       </td>
                       <td className={`${cellPad} text-right text-[#f2f1ec] font-num`}>
                         {formatNum(scheme.informationRatio)}
@@ -1171,7 +1208,7 @@ export default function FundTable() {
       </div>
 
       {/* Pagination Footer */}
-      <div className="mt-3 md:mt-0 md:rounded-b-xl md:border-x md:border-b rounded-xl md:rounded-t-none border border-[#23262d] flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-[#0f1114] text-xs">
+      <div className="mt-3 md:mt-0 md:rounded-b-xl rounded-xl md:rounded-t-none border border-[#232730] flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-[#0c0e12] text-xs">
         <div className="flex items-center justify-between w-full sm:w-auto gap-3">
           <button
             type="button"

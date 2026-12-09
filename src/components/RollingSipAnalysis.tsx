@@ -79,22 +79,22 @@ export default function RollingSipAnalysis({ navs }: RollingSipAnalysisProps) {
             max={100000000}
             value={sipInput}
             onChange={(e) => setSipInput(e.target.value)}
-            className="min-h-[44px] w-full sm:w-48 bg-[#0f1114] border border-[#23262d] rounded-lg px-3 py-2 text-base sm:text-sm text-[#f2f1ec] focus:outline-none focus:border-[#2ea89c] font-num"
+            className="min-h-[44px] w-full sm:w-48 bg-[#0c0e12] border border-[#232730] rounded-lg px-3 py-2 text-base sm:text-sm text-[#f2f1ec] focus:outline-none focus:border-[#2ea89c] font-num"
           />
         </div>
 
         <div className="w-full md:w-auto">
           <span className="block text-xs font-medium text-[#a2a6b0] mb-1.5">Rolling Horizon</span>
-          <div className="grid grid-cols-3 sm:flex sm:flex-wrap bg-[#0f1114] border border-[#23262d] rounded-lg p-0.5 gap-0.5">
+          <div className="grid grid-cols-3 sm:flex sm:flex-wrap bg-[#0c0e12] border border-[#232730] rounded-lg p-0.5 gap-0.5">
             {ROLLING_DURATIONS.map((years) => (
               <button
                 key={years}
                 type="button"
                 aria-pressed={durationYears === years}
                 onClick={() => setDurationYears(years)}
-                className={`min-h-[44px] md:min-h-[34px] [@media(pointer:coarse)]:min-h-[44px] px-3 py-1 rounded-md text-xs font-num font-medium transition-colors cursor-pointer ${
+                className={`min-h-[44px] md:min-h-[34px] [@media(pointer:coarse)]:min-h-[44px] px-3 py-1 rounded-md text-xs font-num font-medium transition-all cursor-pointer ${
                   durationYears === years
-                    ? 'bg-[#191c21] border border-[#2ea89c] text-[#f2f1ec]'
+                    ? 'anodized-active border-[#2ea89c] text-[#f2f1ec]'
                     : 'text-[#a2a6b0] hover:text-[#f2f1ec] border border-transparent'
                 }`}
               >
@@ -115,7 +115,7 @@ export default function RollingSipAnalysis({ navs }: RollingSipAnalysisProps) {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-2 md:grid-cols-4 rounded-xl border border-[#23262d] bg-[#0f1114] divide-y md:divide-y-0 md:divide-x divide-[#23262d] mb-6 text-center">
+          <div className="grid grid-cols-2 md:grid-cols-4 rounded-xl border border-[#232730] bg-[#0c0e12] divide-y md:divide-y-0 md:divide-x divide-[#232730] mb-6 text-center">
             <div className="p-3.5 sm:p-4">
               <div className="text-[#8a8f9b] text-xs">Average XIRR</div>
               <div className={`text-lg sm:text-xl font-semibold mt-1 font-num ${xirrSummary.avg >= 0 ? 'text-[#34b89a]' : 'text-[#d96b78]'}`}>

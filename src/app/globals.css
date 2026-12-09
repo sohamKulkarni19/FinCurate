@@ -6,22 +6,22 @@
 }
 
 :root {
-  /* Matte Dark Graphite Instrument Tokens */
-  --bg-canvas: #0c0d0f;
-  --bg-surface: #121417;
-  --bg-recessed: #0f1114;
-  --bg-elevated: #191c21;
-  --border-hairline: #23262d;
-  --border-strong: #323640;
+  /* Anodized Dark Graphite Instrument Tokens */
+  --bg-canvas: #08090b;
+  --bg-surface: #13161b;
+  --bg-recessed: #0c0e12;
+  --bg-elevated: #1b1f27;
+  --border-hairline: #232730;
+  --border-strong: #343a47;
   --text-primary: #f2f1ec;
   --text-secondary: #a2a6b0;
   --text-muted: #8a8f9b;
   --accent: #2ea89c;
 
   /* Chart & Semantic Financial Tokens */
-  --chart-surface: #191c21;
-  --chart-border: #323640;
-  --chart-grid: #23262d;
+  --chart-surface: #1b1f27;
+  --chart-border: #343a47;
+  --chart-grid: #22262f;
   --chart-axis: #8a8f9b;
   --chart-reference: #525866;
   --chart-positive: #34b89a;
@@ -34,8 +34,8 @@
   --chart-series-4: #d96b78;
   --chart-series-5: #a78bfa;
   --chart-series-6: #52b788;
-  --scrollbar-thumb: #2b2f38;
-  --scrollbar-thumb-hover: #3c414d;
+  --scrollbar-thumb: #2b303a;
+  --scrollbar-thumb-hover: #3e4554;
 }
 
 @layer base {
@@ -68,6 +68,36 @@
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1, "zero" 1;
+}
+
+/* Subtle anodized hardware surface with top catch-light & soft depth */
+.instrument-panel {
+  background: linear-gradient(180deg, #151920 0%, #111419 100%);
+  border: 1px solid var(--border-hairline);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 14px 32px -16px rgba(0, 0, 0, 0.75);
+}
+
+/* Tactile anodized active pill/button surface */
+.anodized-active {
+  background: linear-gradient(180deg, #212630 0%, #181c23 100%);
+  border-color: rgba(46, 168, 156, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 4px 12px -4px rgba(46, 168, 156, 0.18);
+}
+
+/* Architectural dot-grid backdrop masked toward top horizon */
+.bg-instrument-grid {
+  background-image: radial-gradient(rgba(162, 166, 176, 0.14) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.25) 340px, transparent 580px);
+}
+
+/* Fine micro-noise grain texture */
+.bg-film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
 }
 
 @media (prefers-reduced-motion: reduce) {

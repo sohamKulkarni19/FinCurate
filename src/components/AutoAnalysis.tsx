@@ -133,7 +133,7 @@ export default function AutoAnalysis({ funds }: Props) {
   }
 
   return (
-    <section className="bg-[#121417] border border-[#23262d] p-5 sm:p-6 rounded-xl mt-6 sm:mt-8">
+    <section className="instrument-panel p-5 sm:p-6 rounded-xl mt-6 sm:mt-8">
       <h2 className="text-base sm:text-lg font-semibold text-[#f2f1ec] mb-4 flex items-center gap-2.5">
         <BarChart3 className="w-4 h-4 text-[#2ea89c] shrink-0" />
         <span>Metric Comparison Summary</span>

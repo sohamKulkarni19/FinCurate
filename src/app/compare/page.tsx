@@ -18,6 +18,7 @@ import ShortlistButton from '@/components/ShortlistButton';
 import { useIsMounted } from '@/hooks/useIsMounted';
 import { COMPARE_SERIES_COLORS } from '@/lib/chartTheme';
 import {
+  isValidNumber,
   formatPct,
   formatPctPoints,
   formatCapturePct,
@@ -193,7 +194,7 @@ export default function ComparePage() {
   if (shortlist.length < 2) {
     return (
       <div className="flex flex-col min-h-[70vh] items-center justify-center text-center px-1 sm:px-4">
-        <div className="w-14 h-14 bg-[#121417] border border-[#23262d] rounded-xl flex items-center justify-center mb-5">
+        <div className="w-14 h-14 instrument-panel rounded-xl flex items-center justify-center mb-5">
           <svg className="w-7 h-7 text-[#8a8f9b]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path
               strokeLinecap="round"
@@ -214,7 +215,7 @@ export default function ComparePage() {
         </div>
         <Link
           href="/"
-          className="mt-6 inline-flex items-center justify-center min-h-[44px] px-5 py-2 bg-[#191c21] border border-[#323640] text-[#f2f1ec] text-sm font-medium rounded-lg hover:border-[#2ea89c] transition-colors"
+          className="mt-6 inline-flex items-center justify-center min-h-[44px] px-5 py-2 anodized-active text-[#f2f1ec] text-sm font-medium rounded-lg hover:border-[#2ea89c] transition-colors"
         >
           Go to Fund Screener
         </Link>
@@ -243,7 +244,7 @@ export default function ComparePage() {
 
   return (
     <div className="w-full max-w-[1440px] mx-auto pb-16">
-      <header className="pb-5 mb-6 border-b border-[#23262d] flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <header className="pb-5 mb-6 border-b border-[#232730] flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#f2f1ec]">
             Compare Funds
@@ -253,20 +254,20 @@ export default function ComparePage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs text-[#a2a6b0] shrink-0">
-          <span className="px-2.5 py-1 rounded-md bg-[#121417] border border-[#23262d] font-num">
+          <span className="px-2.5 py-1 rounded-md bg-[#13161b] border border-[#232730] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] font-num">
             Benchmark: Nifty 50
           </span>
-          <span className="px-2.5 py-1 rounded-md bg-[#121417] border border-[#23262d] font-num">
+          <span className="px-2.5 py-1 rounded-md bg-[#13161b] border border-[#232730] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] font-num">
             RF: 6.00% p.a.
           </span>
-          <span className="px-2.5 py-1 rounded-md bg-[#121417] border border-[#23262d] text-[#8a8f9b]">
+          <span className="px-2.5 py-1 rounded-md bg-[#13161b] border border-[#232730] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] text-[#8a8f9b]">
             Informational only
           </span>
         </div>
       </header>
 
       {/* Main Chart */}
-      <section className="bg-[#121417] border border-[#23262d] p-4 sm:p-6 rounded-xl mb-6 sm:mb-8">
+      <section className="instrument-panel p-4 sm:p-6 rounded-xl mb-6 sm:mb-8">
         <h2 className="text-base sm:text-lg font-semibold text-[#f2f1ec] mb-1">Growth of ₹10,000</h2>
         <p className="text-[#a2a6b0] text-sm mb-5">
           Simulated investment from the latest common inception date.
@@ -276,7 +277,7 @@ export default function ComparePage() {
       </section>
 
       {/* Rolling SIP Chart */}
-      <section className="bg-[#121417] border border-[#23262d] p-4 sm:p-6 rounded-xl mb-6 sm:mb-8">
+      <section className="instrument-panel p-4 sm:p-6 rounded-xl mb-6 sm:mb-8">
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-5">
           <div>
             <h2 className="text-base sm:text-lg font-semibold text-[#f2f1ec] mb-1">
@@ -286,16 +287,16 @@ export default function ComparePage() {
               Systematic investment returns over rolling {rollingDuration}-year windows.
             </p>
           </div>
-          <div className="grid grid-cols-4 sm:flex sm:flex-wrap bg-[#0f1114] border border-[#23262d] rounded-lg p-0.5 gap-0.5 w-full sm:w-auto shrink-0">
+          <div className="grid grid-cols-4 sm:flex sm:flex-wrap bg-[#0c0e12] border border-[#232730] rounded-lg p-0.5 gap-0.5 w-full sm:w-auto shrink-0">
             {ROLLING_DURATIONS.map((years) => (
               <button
                 key={years}
                 type="button"
                 aria-pressed={rollingDuration === years}
                 onClick={() => setRollingDuration(years)}
-                className={`min-h-[44px] md:min-h-[34px] [@media(pointer:coarse)]:min-h-[44px] px-3 py-1 rounded-md text-xs font-num font-medium transition-colors cursor-pointer ${
+                className={`min-h-[44px] md:min-h-[34px] [@media(pointer:coarse)]:min-h-[44px] px-3 py-1 rounded-md text-xs font-num font-medium transition-all cursor-pointer ${
                   rollingDuration === years
-                    ? 'bg-[#191c21] border border-[#2ea89c] text-[#f2f1ec]'
+                    ? 'anodized-active border-[#2ea89c] text-[#f2f1ec]'
                     : 'text-[#a2a6b0] hover:text-[#f2f1ec] border border-transparent'
                 }`}
               >
@@ -353,7 +354,7 @@ export default function ComparePage() {
           return (
             <article
               key={m.schemeCode}
-              className="rounded-xl border border-[#23262d] bg-[#121417] p-4 space-y-3"
+              className="instrument-panel rounded-xl p-4 space-y-3"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
@@ -461,13 +462,33 @@ export default function ComparePage() {
                     <span className="text-[#8a8f9b]">Info Ratio</span>
                     <span className="text-[#f2f1ec] font-num">{formatNum(m.informationRatio)}</span>
                   </div>
-                  <div className="flex justify-between bg-[#0f1114] border border-[#23262d] rounded-md px-2.5 py-2">
-                    <span className="text-[#8a8f9b]">Up Capture</span>
-                    <span className="text-[#f2f1ec] font-num">{formatCapturePct(m.upsideCapture)}</span>
+                  <div className="bg-[#0c0e12] border border-[#232730] rounded-md px-2.5 py-2 space-y-1">
+                    <div className="flex justify-between">
+                      <span className="text-[#8a8f9b]">Up Capture</span>
+                      <span className="text-[#f2f1ec] font-num">{formatCapturePct(m.upsideCapture)}</span>
+                    </div>
+                    {isValidNumber(m.upsideCapture) && (
+                      <div className="h-1 w-full rounded-full bg-[#13161b] overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-[#34b89a]"
+                          style={{ width: `${Math.min(100, Math.max(0, (m.upsideCapture / 150) * 100))}%` }}
+                        />
+                      </div>
+                    )}
                   </div>
-                  <div className="flex justify-between bg-[#0f1114] border border-[#23262d] rounded-md px-2.5 py-2">
-                    <span className="text-[#8a8f9b]">Down Capture</span>
-                    <span className="text-[#f2f1ec] font-num">{formatCapturePct(m.downsideCapture)}</span>
+                  <div className="bg-[#0c0e12] border border-[#232730] rounded-md px-2.5 py-2 space-y-1">
+                    <div className="flex justify-between">
+                      <span className="text-[#8a8f9b]">Down Capture</span>
+                      <span className="text-[#f2f1ec] font-num">{formatCapturePct(m.downsideCapture)}</span>
+                    </div>
+                    {isValidNumber(m.downsideCapture) && (
+                      <div className="h-1 w-full rounded-full bg-[#13161b] overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-[#d96b78]"
+                          style={{ width: `${Math.min(100, Math.max(0, (m.downsideCapture / 150) * 100))}%` }}
+                        />
+                      </div>
+                    )}
                   </div>
                 </div>
               </details>
@@ -477,8 +498,8 @@ export default function ComparePage() {
       </section>
 
       {/* Desktop & Tablet Metrics Ledger (>= md / >= 768px) */}
-      <section className="hidden md:block bg-[#121417] border border-[#23262d] rounded-xl overflow-hidden mb-8">
-        <div className="p-5 sm:p-6 border-b border-[#23262d]">
+      <section className="hidden md:block instrument-panel rounded-xl overflow-hidden mb-8">
+        <div className="p-5 sm:p-6 border-b border-[#232730]">
           <h2 className="text-lg font-semibold text-[#f2f1ec]">Comprehensive Metric Comparison</h2>
           <p className="text-xs text-[#8a8f9b] mt-1">
             Side-by-side returns, risk ratios, and Nifty 50 benchmark capture.
@@ -486,9 +507,9 @@ export default function ComparePage() {
         </div>
         <div className="overflow-x-auto custom-scrollbar">
           <table className="w-full text-left border-collapse">
-            <thead className="bg-[#0f1114]">
-              <tr className="text-[10px] font-semibold uppercase tracking-[0.09em] text-[#8a8f9b] border-b border-[#23262d]">
-                <th scope="colgroup" className="sticky left-0 bg-[#0f1114] z-20 py-2 px-4 border-r border-[#23262d]">
+            <thead className="bg-[#0c0e12]">
+              <tr className="text-[10px] font-semibold uppercase tracking-[0.09em] text-[#8a8f9b] border-b border-[#232730]">
+                <th scope="colgroup" className="sticky left-0 bg-[#0c0e12] z-20 py-2 px-4 border-r border-[#232730]">
                   Scheme
                 </th>
                 <th scope="colgroup" colSpan={3} className="py-2 px-3 text-right border-l border-[#23262d]">
@@ -505,7 +526,7 @@ export default function ComparePage() {
                 </th>
               </tr>
               <tr className="text-[#a2a6b0] text-[11px] uppercase tracking-wider border-b border-[#23262d] select-none">
-                <th scope="col" className="sticky left-0 bg-[#0f1114] z-20 py-3 px-4 min-w-[240px] max-w-[300px] font-medium border-r border-[#23262d]">
+                <th scope="col" className="sticky left-0 bg-[#0c0e12] z-20 py-3 px-4 min-w-[240px] max-w-[300px] font-medium border-r border-[#232730]">
                   Fund Name
                 </th>
                 <th scope="col" className="py-3 px-3 text-right font-medium whitespace-nowrap border-l border-[#23262d]">1Y Ret</th>
@@ -526,8 +547,8 @@ export default function ComparePage() {
               {metrics.map((m) => {
                 const meta = parseSchemeMeta(m.name);
                 return (
-                  <tr key={m.schemeCode} className="hover:bg-[#191c21] transition-colors group">
-                    <td className="sticky left-0 bg-[#121417] group-hover:bg-[#191c21] z-10 py-3 px-4 border-r border-[#23262d] transition-colors">
+                  <tr key={m.schemeCode} className="hover:bg-[#1b1f27] transition-colors group">
+                    <td className="sticky left-0 bg-[#13161b] group-hover:bg-[#1b1f27] z-10 py-3 px-4 border-r border-[#232730] transition-colors">
                       <div className="flex items-start justify-between gap-2">
                         <Link href={`/fund/${m.schemeCode}`} className="flex items-start space-x-2.5 min-w-0 flex-1">
                           <div className="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0" style={{ backgroundColor: m.color }} />
@@ -584,11 +605,27 @@ export default function ComparePage() {
                     <td className={`py-3 px-3 text-right font-medium font-num ${returnColorClass(m.alpha)}`}>
                       {formatPct(m.alpha, true)}
                     </td>
-                    <td className="py-3 px-3 text-right text-[#f2f1ec] font-num border-l border-[#23262d]">
-                      {formatCapturePct(m.upsideCapture)}
+                    <td className="py-3 px-3 text-right text-[#f2f1ec] font-num border-l border-[#232730]">
+                      <div>{formatCapturePct(m.upsideCapture)}</div>
+                      {isValidNumber(m.upsideCapture) && (
+                        <div className="w-14 h-1 rounded-full bg-[#0c0e12] border border-[#232730]/80 overflow-hidden ml-auto mt-1">
+                          <div
+                            className="h-full rounded-full bg-[#34b89a]"
+                            style={{ width: `${Math.min(100, Math.max(0, (m.upsideCapture / 150) * 100))}%` }}
+                          />
+                        </div>
+                      )}
                     </td>
                     <td className="py-3 px-3 text-right text-[#f2f1ec] font-num">
-                      {formatCapturePct(m.downsideCapture)}
+                      <div>{formatCapturePct(m.downsideCapture)}</div>
+                      {isValidNumber(m.downsideCapture) && (
+                        <div className="w-14 h-1 rounded-full bg-[#0c0e12] border border-[#232730]/80 overflow-hidden ml-auto mt-1">
+                          <div
+                            className="h-full rounded-full bg-[#d96b78]"
+                            style={{ width: `${Math.min(100, Math.max(0, (m.downsideCapture / 150) * 100))}%` }}
+                          />
+                        </div>
+                      )}
                     </td>
                     <td className="py-3 px-3 text-right text-[#f2f1ec] font-num">
                       {formatNum(m.informationRatio)}

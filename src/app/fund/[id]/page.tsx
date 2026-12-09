@@ -126,7 +126,7 @@ export default async function FundPage(props: Props) {
       </header>
 
       {/* Joined 3-Column KPI Ledger Strip */}
-      <section className="grid grid-cols-1 md:grid-cols-3 rounded-xl border border-[#23262d] bg-[#121417] divide-y md:divide-y-0 md:divide-x divide-[#23262d]">
+      <section className="grid grid-cols-1 md:grid-cols-3 instrument-panel rounded-xl divide-y md:divide-y-0 md:divide-x divide-[#232730]">
         <div className="p-5 sm:p-6">
           <h2 className="text-[#8a8f9b] text-xs font-medium uppercase tracking-wider">Latest NAV</h2>
           <p className="text-2xl sm:text-3xl font-semibold text-[#f2f1ec] mt-2 font-num">
@@ -157,8 +157,8 @@ export default async function FundPage(props: Props) {
       </section>
 
       {/* Risk & Benchmark Analytics */}
-      <section className="bg-[#121417] border border-[#23262d] p-5 sm:p-6 rounded-xl">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-[#23262d]">
+      <section className="instrument-panel p-5 sm:p-6 rounded-xl">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-[#232730]">
           <h2 className="text-base sm:text-lg font-semibold text-[#f2f1ec]">
             Risk &amp; Benchmark Analytics
           </h2>
@@ -178,7 +178,7 @@ export default async function FundPage(props: Props) {
           ].map((item) => (
             <div
               key={item.label}
-              className="rounded-lg bg-[#0f1114] border border-[#23262d] px-3.5 py-3"
+              className="rounded-lg bg-[#0c0e12] border border-[#232730] px-3.5 py-3"
             >
               <h3 className="text-[#8a8f9b] text-xs">{item.label}</h3>
               <p className="text-base sm:text-lg font-semibold text-[#f2f1ec] font-num mt-1">
@@ -189,12 +189,12 @@ export default async function FundPage(props: Props) {
         </div>
       </section>
 
-      <section className="bg-[#121417] border border-[#23262d] p-5 sm:p-6 rounded-xl">
+      <section className="instrument-panel p-5 sm:p-6 rounded-xl">
         <h2 className="text-base sm:text-lg font-semibold text-[#f2f1ec] mb-4">Historical NAV</h2>
         <DynamicFundChart data={sortedNavs.map((n) => ({ date: n.navDate.toISOString(), nav: n.nav }))} />
       </section>
 
-      <section className="bg-[#121417] border border-[#23262d] p-5 sm:p-6 rounded-xl">
+      <section className="instrument-panel p-5 sm:p-6 rounded-xl">
         <h2 className="text-base sm:text-lg font-semibold text-[#f2f1ec] mb-1">
           Rolling SIP Returns (XIRR)
         </h2>
@@ -207,7 +207,7 @@ export default async function FundPage(props: Props) {
         />
       </section>
 
-      <section className="bg-[#121417] border border-[#23262d] p-5 sm:p-6 rounded-xl">
+      <section className="instrument-panel p-5 sm:p-6 rounded-xl">
         <h2 className="text-base sm:text-lg font-semibold text-[#f2f1ec] mb-1">
           Rolling Lumpsum Returns (CAGR)
         </h2>

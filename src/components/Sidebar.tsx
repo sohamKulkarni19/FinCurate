@@ -91,7 +91,7 @@ export default function Sidebar() {
       <aside
         id="app-sidebar"
         aria-label="Primary navigation"
-        className={`fixed left-0 top-0 h-dvh ${sidebarWidthClass} border-r border-[#23262d] bg-[#0f1114] flex flex-col z-50 text-[#a2a6b0] transition-[width,transform] duration-200 ease-out motion-reduce:transition-none ${
+        className={`fixed left-0 top-0 h-dvh ${sidebarWidthClass} border-r border-[#232730] bg-[#0c0e12]/95 flex flex-col z-50 text-[#a2a6b0] transition-[width,transform] duration-200 ease-out motion-reduce:transition-none ${
           isMobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
         } pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]`}
       >
@@ -107,7 +107,7 @@ export default function Sidebar() {
             className="flex items-center gap-2.5 cursor-pointer group min-w-0 min-h-[44px] md:min-h-0"
             title="FinCurate 2.0"
           >
-            <span className="w-8 h-8 rounded-lg bg-[#191c21] text-[#34b89a] border border-[#323640] flex items-center justify-center font-num font-semibold text-xs group-hover:border-[#2ea89c] transition-colors shrink-0">
+            <span className="w-8 h-8 rounded-lg bg-[#1b1f27] text-[#34b89a] border border-[#343a47] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] flex items-center justify-center font-num font-semibold text-xs group-hover:border-[#2ea89c] transition-colors shrink-0">
               FC
             </span>
             <span
@@ -166,8 +166,8 @@ export default function Sidebar() {
                     desktopCollapsed ? 'gap-3 px-3 py-2 md:gap-0 md:justify-center md:p-2.5' : 'gap-3 px-3 py-2'
                   } rounded-lg text-[13px] font-medium transition-colors border ${
                     isActive
-                      ? 'bg-[#191c21] text-[#f2f1ec] border-[#323640]'
-                      : 'text-[#a2a6b0] hover:text-[#f2f1ec] hover:bg-[#121417] border-transparent'
+                      ? 'anodized-active text-[#f2f1ec]'
+                      : 'text-[#a2a6b0] hover:text-[#f2f1ec] hover:bg-[#13161b] border-transparent'
                   }`}
                   title={desktopCollapsed ? item.name : undefined}
                 >
