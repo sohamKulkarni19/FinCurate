@@ -5,7 +5,7 @@ async function main() {
   console.log('Sanitizing database from NaN and invalid zero returns...');
 
   // 1. Clean all IEEE-754 NaN values across all float columns in Scheme table
-  const nanUpdateResult: any = await prisma.$executeRaw`
+  const nanUpdateResult = await prisma.$executeRaw`
     UPDATE "Scheme" SET
       "return3M" = CASE WHEN "return3M" = 'NaN'::float8 THEN NULL ELSE "return3M" END,
       "return1Y" = CASE WHEN "return1Y" = 'NaN'::float8 THEN NULL ELSE "return1Y" END,
@@ -34,7 +34,7 @@ async function main() {
   console.log(`Updated ${nanUpdateResult} records containing NaN values to NULL.`);
 
   // 2. Clean Segregated Portfolio 2 schemes with 0 NAVs
-  const segregatedResult: any = await prisma.$executeRaw`
+  const segregatedResult = await prisma.$executeRaw`
     UPDATE "Scheme" SET
       "return3M" = NULL,
       "return1Y" = NULL,
@@ -52,7 +52,7 @@ async function main() {
   console.log(`Reset ${segregatedResult} Segregated Portfolio 2 schemes with flat 0 NAVs.`);
 
   // 3. Clean Groww/Indiabulls defunct arbitrage schemes where return3Y was falsely calculated as 0
-  const defunctResult: any = await prisma.$executeRaw`
+  const defunctResult = await prisma.$executeRaw`
     UPDATE "Scheme" SET
       "return3Y" = NULL
     WHERE "name" ILIKE '%Groww Arbitrage%' AND "return3Y" = 0;
@@ -60,7 +60,7 @@ async function main() {
   console.log(`Reset ${defunctResult} defunct Arbitrage schemes with false 0 return3Y.`);
 
   // 4. Verify no NaNs remain
-  const check: any = await prisma.$queryRaw`
+  const check = await prisma.$queryRaw`
     SELECT 
       COUNT(*) FILTER (WHERE "sharpeRatio" = 'NaN'::float8) as nan_sharpe,
       COUNT(*) FILTER (WHERE "beta" = 'NaN'::float8) as nan_beta,

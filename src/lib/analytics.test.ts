@@ -4,15 +4,12 @@ import {
   calculateAbsoluteReturn,
   calculateDailyReturns,
   calculateStandardDeviation,
-  calculateCovariance,
   calculateSharpeRatio,
   calculateSortinoRatio,
   calculateBeta,
   calculateAlpha,
   calculateCaptureRatios,
   calculateInformationRatio,
-  RISK_FREE_RATE,
-  TRADING_DAYS_PER_YEAR,
 } from './analytics';
 
 describe('Analytics Library', () => {

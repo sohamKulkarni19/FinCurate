@@ -1,6 +1,7 @@
 'use server';
 
 import prisma from '@/lib/prisma';
+import { Prisma } from '@/generated/prisma/client/client';
 
 export type FilterOptions = {
   query?: string;
@@ -19,8 +20,12 @@ export type FilterOptions = {
   sortOrder?: 'asc' | 'desc';
 };
 
+type CategoryFilterClause =
+  | Prisma.StringNullableFilter<'Scheme'>
+  | { OR: Prisma.StringNullableFilter<'Scheme'>[] };
+
 /** Map logical category identifiers to Prisma category where clauses */
-function buildCategoryFilter(category: string): any {
+function buildCategoryFilter(category: string): CategoryFilterClause {
   switch (category.toLowerCase()) {
     // Broad categories
     case 'equity':
@@ -197,15 +202,20 @@ export async function filterSchemes(options: FilterOptions) {
     sortOrder = 'desc',
   } = options;
 
-  const where: any = {};
-  const andClauses: any[] = [];
+  const safePage = Number.isFinite(page) ? Math.max(1, Math.floor(page)) : 1;
+  const safePageSize = Number.isFinite(pageSize) ? Math.min(100, Math.max(1, Math.floor(pageSize))) : 50;
 
-  if (query && query.length >= 2) {
-    const isNumeric = /^\d+$/.test(query);
+  const where: Prisma.SchemeWhereInput = {};
+  const andClauses: Prisma.SchemeWhereInput[] = [];
+
+  if (query && query.trim().length >= 2) {
+    const trimmed = query.trim().slice(0, 120);
+    const isNumeric = /^\d+$/.test(trimmed);
+    const parsedCode = isNumeric ? parseInt(trimmed, 10) : NaN;
     andClauses.push({
       OR: [
-        { name: { contains: query, mode: 'insensitive' } },
-        ...(isNumeric ? [{ schemeCode: parseInt(query, 10) }] : [])
+        { name: { contains: trimmed, mode: 'insensitive' } },
+        ...(isNumeric && Number.isSafeInteger(parsedCode) ? [{ schemeCode: parsedCode }] : [])
       ]
     });
   }
@@ -220,43 +230,51 @@ export async function filterSchemes(options: FilterOptions) {
   // Category filtering
   if (category && category !== 'all') {
     const catFilter = buildCategoryFilter(category);
-    if (catFilter.OR) {
+    if ('OR' in catFilter) {
       andClauses.push({
-        OR: catFilter.OR.map((clause: any) => ({ category: clause }))
+        OR: catFilter.OR.map((clause) => ({ category: clause }))
       });
     } else {
       andClauses.push({ category: catFilter });
     }
   }
 
-  if (minReturn1Y !== undefined) where.return1Y = { gte: minReturn1Y };
-  if (minReturn3Y !== undefined) where.return3Y = { gte: minReturn3Y };
-  if (minReturn5Y !== undefined) where.return5Y = { gte: minReturn5Y };
-  if (minSharpeRatio !== undefined) where.sharpeRatio = { gte: minSharpeRatio };
-  if (minSortinoRatio !== undefined) where.sortinoRatio = { gte: minSortinoRatio };
-  
-  if (minBeta !== undefined || maxBeta !== undefined) {
-    where.beta = {};
-    if (minBeta !== undefined) where.beta.gte = minBeta;
-    if (maxBeta !== undefined) where.beta.lte = maxBeta;
+  if (typeof minReturn1Y === 'number' && Number.isFinite(minReturn1Y)) where.return1Y = { gte: minReturn1Y };
+  if (typeof minReturn3Y === 'number' && Number.isFinite(minReturn3Y)) where.return3Y = { gte: minReturn3Y };
+  if (typeof minReturn5Y === 'number' && Number.isFinite(minReturn5Y)) where.return5Y = { gte: minReturn5Y };
+  if (typeof minSharpeRatio === 'number' && Number.isFinite(minSharpeRatio)) where.sharpeRatio = { gte: minSharpeRatio };
+  if (typeof minSortinoRatio === 'number' && Number.isFinite(minSortinoRatio)) where.sortinoRatio = { gte: minSortinoRatio };
+
+  const hasMinBeta = typeof minBeta === 'number' && Number.isFinite(minBeta);
+  const hasMaxBeta = typeof maxBeta === 'number' && Number.isFinite(maxBeta);
+  if (hasMinBeta || hasMaxBeta) {
+    where.beta = {
+      ...(hasMinBeta ? { gte: minBeta } : {}),
+      ...(hasMaxBeta ? { lte: maxBeta } : {}),
+    };
   }
 
   if (andClauses.length > 0) {
     where.AND = andClauses;
   }
 
-  const skip = (page - 1) * pageSize;
+  const skip = (safePage - 1) * safePageSize;
+  const orderDirection: Prisma.SortOrder = sortOrder === 'asc' ? 'asc' : 'desc';
+
+  const orderBy: Prisma.SchemeOrderByWithRelationInput[] = sortBy
+    ? [{ [sortBy]: { sort: orderDirection, nulls: 'last' } }, { id: 'asc' }]
+    : [{ id: 'asc' }];
 
   const schemes = await prisma.scheme.findMany({
     where,
-    orderBy: sortBy ? [ { [sortBy]: { sort: sortOrder, nulls: 'last' } }, { id: 'asc' } ] : { id: 'asc' },
+    orderBy,
     skip,
-    take: pageSize,
+    take: safePageSize,
   });
 
   const total = await prisma.scheme.count({ where });
 
-  return { schemes, total, page, pageSize };
+  return { schemes, total, page: safePage, pageSize: safePageSize };
 }
 
 /**

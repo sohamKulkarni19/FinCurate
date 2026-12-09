@@ -16,7 +16,10 @@ import {
 const CONCURRENCY = 5;
 const BATCH_DELAY_MS = 60;
 
-function sanitize(val: any): number | null {
+type MFapiDataResponse = Awaited<ReturnType<typeof fetchSchemeNavHistory>>;
+type ParsedNavPoint = { navDate: Date; nav: number };
+
+function sanitize(val: number | null): number | null {
   if (val == null || typeof val !== 'number' || isNaN(val) || !isFinite(val)) {
     return null;
   }
@@ -25,12 +28,13 @@ function sanitize(val: any): number | null {
 
 const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
 
-async function fetchWithRetry(schemeCode: number, maxRetries = 3): Promise<any> {
+async function fetchWithRetry(schemeCode: number, maxRetries = 3): Promise<MFapiDataResponse | null> {
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
       return await fetchSchemeNavHistory(schemeCode);
-    } catch (err: any) {
-      if (err.message && err.message.includes('429')) {
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      if (message.includes('429')) {
         await delay(attempt * 400); // Back off on 429
         continue;
       }
@@ -93,13 +97,15 @@ async function main() {
         return;
       }
 
-      const navs = apiData.data.map((item: any) => {
-        const [day, month, year] = item.date.split('-');
-        return {
-          navDate: new Date(parseInt(year, 10), parseInt(month, 10) - 1, parseInt(day, 10)),
-          nav: parseFloat(item.nav)
-        };
-      }).sort((a: any, b: any) => a.navDate.getTime() - b.navDate.getTime());
+      const navs: ParsedNavPoint[] = apiData.data
+        .map((item) => {
+          const [day, month, year] = item.date.split('-');
+          return {
+            navDate: new Date(parseInt(year, 10), parseInt(month, 10) - 1, parseInt(day, 10)),
+            nav: parseFloat(item.nav)
+          };
+        })
+        .sort((a, b) => a.navDate.getTime() - b.navDate.getTime());
 
       if (navs.length < 2) return;
 
@@ -142,8 +148,8 @@ async function main() {
       let informationRatio = null;
 
       if (nav1Y) {
-        const oneYearNavs = navs.filter((n: any) => n.navDate >= nav1Y.navDate);
-        const dailyFundReturns = calculateDailyReturns(oneYearNavs.map((n: any) => n.nav));
+        const oneYearNavs = navs.filter((n) => n.navDate >= nav1Y.navDate);
+        const dailyFundReturns = calculateDailyReturns(oneYearNavs.map((n) => n.nav));
 
         const dailyBenchReturns: number[] = [];
         const matchedFundReturns: number[] = [];
@@ -211,7 +217,7 @@ async function main() {
       });
 
       updatedCount++;
-    } catch (err: any) {
+    } catch {
       errorCount++;
     } finally {
       processedCount++;

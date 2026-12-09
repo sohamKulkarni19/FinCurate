@@ -1,12 +1,12 @@
 import 'dotenv/config';
-import yahooFinanceModule from 'yahoo-finance2';
-const YahooFinance = (yahooFinanceModule as any).default || yahooFinanceModule;
-const yahooFinance = new YahooFinance();
+import YahooFinance from 'yahoo-finance2';
 import prisma from '../src/lib/prisma';
+
+const yahooFinance = new YahooFinance();
 
 async function main() {
   const symbol = '^NSEI';
-  // Fetch from 10 years ago to have enough data for 10Y rolling/5Y returns
+  // Fetch from 15 years ago to have enough data for 10Y rolling/5Y returns
   const tenYearsAgo = new Date();
   tenYearsAgo.setFullYear(tenYearsAgo.getFullYear() - 15);
   
@@ -15,12 +15,14 @@ async function main() {
     period2: new Date().toISOString()
   };
   console.log('Fetching NIFTY 50 historical data...');
-  const result = await yahooFinance.chart(symbol, queryOptions as any);
+  const result = await yahooFinance.chart(symbol, queryOptions);
   
-  const data = result.quotes.map((r: any) => ({
-    date: new Date(r.date),
-    value: r.close
-  })).filter((d: any) => !isNaN(d.value) && d.value !== null);
+  const data = result.quotes
+    .map((r) => ({
+      date: new Date(r.date),
+      value: r.close
+    }))
+    .filter((d): d is { date: Date; value: number } => d.value !== null && !isNaN(d.value));
 
   console.log(`Fetched ${data.length} records. Syncing to DB...`);
 

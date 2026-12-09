@@ -155,7 +155,7 @@ async function main() {
         }
       }
 
-      const sanitize = (val: any) => {
+      const sanitize = (val: number | null) => {
         if (val == null || typeof val !== 'number' || isNaN(val) || !isFinite(val)) return null;
         return val;
       };
@@ -186,9 +186,10 @@ async function main() {
 
       // Delay to avoid getting rate-limited by MFapi
       await delay(150); 
-    } catch (err: any) {
+    } catch (err: unknown) {
       errorCount++;
-      console.error(`Failed to process scheme ${scheme.schemeCode}: ${err.message}`);
+      const message = err instanceof Error ? err.message : String(err);
+      console.error(`Failed to process scheme ${scheme.schemeCode}: ${message}`);
     }
   }
 

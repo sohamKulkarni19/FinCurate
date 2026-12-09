@@ -11,7 +11,6 @@ import {
   calculateInformationRatio,
   calculateDailyReturns 
 } from '../src/lib/analytics';
-import { syncSchemeNavData } from '../src/app/actions/schemes';
 
 async function main() {
   // 1. Fetch benchmark data

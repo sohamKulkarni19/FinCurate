@@ -9,16 +9,18 @@ import { revalidatePath } from 'next/cache';
  * Returns top 50 matches.
  */
 export async function searchSchemes(query: string) {
-  if (!query || query.length < 2) return [];
+  const trimmed = query?.trim() || '';
+  if (trimmed.length < 2) return [];
 
-  // Check if query is numeric (search by scheme code)
-  const isNumeric = /^\d+$/.test(query);
+  const bounded = trimmed.slice(0, 120);
+  const isNumeric = /^\d+$/.test(bounded);
+  const parsedCode = isNumeric ? parseInt(bounded, 10) : NaN;
 
   const schemes = await prisma.scheme.findMany({
     where: {
       OR: [
-        { name: { contains: query, mode: 'insensitive' } },
-        ...(isNumeric ? [{ schemeCode: parseInt(query, 10) }] : [])
+        { name: { contains: bounded, mode: 'insensitive' } },
+        ...(isNumeric && Number.isSafeInteger(parsedCode) ? [{ schemeCode: parsedCode }] : [])
       ]
     },
     take: 50,
@@ -32,6 +34,10 @@ export async function searchSchemes(query: string) {
  * Lazily fetches from MFapi if data is missing or stale.
  */
 export async function getSchemeDetails(schemeCode: number, forceRefresh = false) {
+  if (!Number.isInteger(schemeCode) || schemeCode <= 0) {
+    return null;
+  }
+
   let scheme = await prisma.scheme.findUnique({
     where: { schemeCode },
     include: {
@@ -42,7 +48,7 @@ export async function getSchemeDetails(schemeCode: number, forceRefresh = false)
   });
 
   if (!scheme) {
-    throw new Error(`Scheme ${schemeCode} not found in master database.`);
+    return null;
   }
 
   const oneDayAgo = new Date();
@@ -80,18 +86,20 @@ export async function syncSchemeNavData(schemeCode: number) {
     throw new Error("Invalid data received from MFapi");
   }
 
-  // Parse strings to dates/numbers
-  const newNavs = apiData.data.map(item => {
-    // MFapi dates are 'DD-MM-YYYY'. We need to parse this properly.
-    const [day, month, year] = item.date.split('-');
-    const dateObj = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+  // Parse strings to dates/numbers and sanitize non-finite/invalid values before writing to Postgres
+  const newNavs = apiData.data
+    .map(item => {
+      const [day, month, year] = item.date.split('-');
+      const dateObj = new Date(parseInt(year, 10), parseInt(month, 10) - 1, parseInt(day, 10));
+      const parsedNav = parseFloat(item.nav);
 
-    return {
-      schemeId: schemeCode, // schemeCode is used as id in DB
-      navDate: dateObj,
-      nav: parseFloat(item.nav),
-    };
-  });
+      return {
+        schemeId: schemeCode,
+        navDate: dateObj,
+        nav: parsedNav,
+      };
+    })
+    .filter(item => Number.isFinite(item.nav) && item.nav > 0 && !isNaN(item.navDate.getTime()));
 
   // Since SQLite does not support createMany with skipDuplicates or createManyAndReturn well for upserts,
   // we'll run upserts in a transaction for the new rows. Or better, just delete existing and bulk insert
@@ -132,7 +140,18 @@ export async function refreshSchemeAction(schemeCode: number) {
 }
 
 export async function getMultipleSchemesDetails(schemeCodes: number[]) {
-  const results = await Promise.all(schemeCodes.map(code => getSchemeDetails(code)));
-  // Filter out any nulls
-  return results.filter(r => r !== null) as NonNullable<Awaited<ReturnType<typeof getSchemeDetails>>>[];
+  const uniqueValidCodes = Array.from(
+    new Set(schemeCodes.filter((code) => Number.isInteger(code) && code > 0))
+  ).slice(0, 10);
+
+  const settled = await Promise.allSettled(
+    uniqueValidCodes.map(code => getSchemeDetails(code))
+  );
+
+  return settled
+    .filter(
+      (res): res is PromiseFulfilledResult<NonNullable<Awaited<ReturnType<typeof getSchemeDetails>>>> =>
+        res.status === 'fulfilled' && res.value !== null
+    )
+    .map(res => res.value);
 }

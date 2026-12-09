@@ -43,7 +43,7 @@ export function calculateXIRR(cashFlows: CashFlow[]): number {
   try {
     const rate = xirr(formattedFlows);
     return isNaN(rate) ? 0 : rate;
-  } catch (error) {
+  } catch {
     // xirr throws an error if it fails to converge
     return 0;
   }
@@ -56,6 +56,7 @@ export function calculateMaxDrawdown(navs: NavPoint[]): number {
   if (navs.length === 0) return 0;
 
   const firstValue = navs[0].nav;
+  if (!isFinite(firstValue) || firstValue <= 0) return 0;
   let runningPeak = 1.0;
   let maxDrawdown = 0;
 
@@ -79,13 +80,14 @@ export function calculateMaxDrawdown(navs: NavPoint[]): number {
  * Assuming SIP occurs on the dates provided in the `navs` array.
  */
 export function generateSipCashFlows(sipAmount: number, navs: NavPoint[]): CashFlow[] {
-  if (navs.length === 0) return [];
+  if (navs.length === 0 || !isFinite(sipAmount) || sipAmount <= 0) return [];
 
   let totalUnits = 0;
   const cashFlows: CashFlow[] = [];
 
   for (let i = 0; i < navs.length - 1; i++) {
     const point = navs[i];
+    if (!isFinite(point.nav) || point.nav <= 0) continue;
     const unitsBought = sipAmount / point.nav;
     totalUnits += unitsBought;
     
@@ -136,7 +138,7 @@ export function normalizeNavsForComparison(
 
   const initialUnits = new Map<number, number>();
   for (const f of filteredFunds) {
-    if (f.navs.length > 0) {
+    if (f.navs.length > 0 && isFinite(f.navs[0].nav) && f.navs[0].nav > 0 && isFinite(baseAmount) && baseAmount > 0) {
       initialUnits.set(f.schemeCode, baseAmount / f.navs[0].nav);
     } else {
       initialUnits.set(f.schemeCode, 0);
@@ -160,7 +162,7 @@ export function normalizeNavsForComparison(
   const lastKnownValue = new Map<number, number>();
   
   const chartData = sortedDates.map(timestamp => {
-    const point: any = { date: new Date(timestamp).toISOString() };
+    const point: Record<string, string | number> = { date: new Date(timestamp).toISOString() };
     
     for (const f of filteredFunds) {
       const navMap = navMaps.get(f.schemeCode);

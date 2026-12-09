@@ -2,33 +2,45 @@
 
 import { useMemo, useState } from 'react';
 import { calculateCAGR } from '@/domain/math';
-import { 
-  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer 
+import {
+  CHART_TOKENS,
+  CHART_TOOLTIP_CONTENT_STYLE,
+  CHART_TOOLTIP_LABEL_STYLE,
+} from '@/lib/chartTheme';
+import { formatPctPoints } from '@/lib/formatters';
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
 } from 'recharts';
 import { format } from 'date-fns';
 
 type FundChartProps = {
-  data: { date: string, nav: number }[]
+  data: { date: string; nav: number }[];
 };
 
+const DURATIONS = ['3M', '6M', '1Y', '3Y', '5Y', 'ALL'] as const;
+
 export default function FundChart({ data }: FundChartProps) {
-  // We may want to downsample if the data is massive (e.g. 5000 points) to avoid lag, 
-  // but Recharts usually handles a few thousand points okay.
-  const [duration, setDuration] = useState<string>('ALL');
+  const [duration, setDuration] = useState<(typeof DURATIONS)[number]>('ALL');
 
   const chartData = useMemo(() => {
     let filteredData = data;
     if (duration !== 'ALL' && data.length > 0) {
       const lastDate = new Date(data[data.length - 1].date);
-      let startDate = new Date(lastDate);
-      
+      const startDate = new Date(lastDate);
+
       if (duration === '3M') startDate.setMonth(startDate.getMonth() - 3);
       else if (duration === '6M') startDate.setMonth(startDate.getMonth() - 6);
       else if (duration === '1Y') startDate.setFullYear(startDate.getFullYear() - 1);
       else if (duration === '3Y') startDate.setFullYear(startDate.getFullYear() - 3);
       else if (duration === '5Y') startDate.setFullYear(startDate.getFullYear() - 5);
-      
-      filteredData = data.filter(d => new Date(d.date) >= startDate);
+
+      filteredData = data.filter((d) => new Date(d.date) >= startDate);
     }
 
     if (filteredData.length > 2000) {
@@ -38,47 +50,58 @@ export default function FundChart({ data }: FundChartProps) {
     return filteredData;
   }, [data, duration]);
 
-  const minNav = chartData.length > 0 ? Math.min(...chartData.map(d => d.nav)) : 0;
-  const maxNav = chartData.length > 0 ? Math.max(...chartData.map(d => d.nav)) : 0;
-  
-  // Pad the domain slightly
+  if (chartData.length < 2) {
+    return (
+      <div className="py-12 text-center text-sm text-zinc-400">
+        Not enough NAV observations to render a chart for the selected window.
+      </div>
+    );
+  }
+
+  let minNav = Infinity;
+  let maxNav = -Infinity;
+  for (const d of chartData) {
+    if (d.nav < minNav) minNav = d.nav;
+    if (d.nav > maxNav) maxNav = d.nav;
+  }
+
   const domain = [Math.max(0, minNav * 0.9), maxNav * 1.1];
 
-  const isPositive = chartData.length > 1 ? chartData[chartData.length - 1].nav >= chartData[0].nav : true;
-  const color = isPositive ? "#2dd4bf" : "#ef4444";
-  
+  const isPositive = chartData[chartData.length - 1].nav >= chartData[0].nav;
+  const color = isPositive ? CHART_TOKENS.positive : CHART_TOKENS.negative;
+
   const isAnnualized = duration !== '3M' && duration !== '6M';
-  
-  let displayReturn = 0;
-  if (chartData.length > 1) {
-    if (isAnnualized) {
-      displayReturn = calculateCAGR(
+
+  const displayReturn = isAnnualized
+    ? calculateCAGR(
         { date: new Date(chartData[0].date), nav: chartData[0].nav },
         { date: new Date(chartData[chartData.length - 1].date), nav: chartData[chartData.length - 1].nav }
-      ) * 100;
-    } else {
-      displayReturn = ((chartData[chartData.length - 1].nav - chartData[0].nav) / chartData[0].nav) * 100;
-    }
-  }
+      ) * 100
+    : ((chartData[chartData.length - 1].nav - chartData[0].nav) / chartData[0].nav) * 100;
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <div className="text-sm font-medium">
-          <span className="text-zinc-400 mr-2">{isAnnualized ? "Annualized Return:" : "Absolute Return:"}</span>
-          <span className={isPositive ? "text-teal-400" : "text-red-400"}>
-            {displayReturn > 0 ? "+" : ""}{displayReturn.toFixed(2)}%
+          <span className="text-zinc-400 mr-2">
+            {isAnnualized ? 'Annualized Return:' : 'Absolute Return:'}
+          </span>
+          <span className={`tabular-nums ${isPositive ? 'text-teal-400' : 'text-rose-400'}`}>
+            {displayReturn > 0 ? '+' : ''}
+            {formatPctPoints(displayReturn)}
           </span>
         </div>
-        <div className="flex bg-zinc-900 border border-zinc-700 rounded-lg p-1">
-          {['3M', '6M', '1Y', '3Y', '5Y', 'ALL'].map(dur => (
+        <div className="grid grid-cols-3 sm:flex sm:flex-wrap bg-zinc-900 border border-zinc-700/80 rounded-xl p-1 gap-1 w-full sm:w-auto">
+          {DURATIONS.map((dur) => (
             <button
               key={dur}
+              type="button"
+              aria-pressed={duration === dur}
               onClick={() => setDuration(dur)}
-              className={`px-4 py-1 rounded-md text-sm font-medium transition-colors ${
-                duration === dur 
-                  ? 'bg-zinc-700 text-white' 
-                  : 'text-zinc-400 hover:text-white'
+              className={`min-h-[44px] md:min-h-[36px] [@media(pointer:coarse)]:min-h-[44px] px-3 sm:px-3.5 py-1 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+                duration === dur
+                  ? 'bg-zinc-700 text-white'
+                  : 'text-zinc-300 hover:text-white'
               }`}
             >
               {dur}
@@ -86,50 +109,50 @@ export default function FundChart({ data }: FundChartProps) {
           ))}
         </div>
       </div>
-      <div className="h-[400px] w-full">
+      <div className="h-[280px] sm:h-[400px] w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart
-            data={chartData}
-            margin={{ top: 10, right: 0, left: -20, bottom: 0 }}
-          >
+          <AreaChart data={chartData} margin={{ top: 10, right: 8, left: 0, bottom: 0 }}>
             <defs>
               <linearGradient id="colorNav" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor={color} stopOpacity={0.3}/>
-                <stop offset="95%" stopColor={color} stopOpacity={0}/>
+                <stop offset="5%" stopColor={color} stopOpacity={0.3} />
+                <stop offset="95%" stopColor={color} stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="#334155" vertical={false} />
-            <XAxis 
-              dataKey="date" 
-              stroke="#94a3b8" 
-              tickFormatter={(val) => format(new Date(val), 'MMM yyyy')}
-              minTickGap={50}
+            <CartesianGrid strokeDasharray="3 3" stroke={CHART_TOKENS.grid} vertical={false} />
+            <XAxis
+              dataKey="date"
+              stroke={CHART_TOKENS.axis}
+              tick={{ fontSize: 11 }}
+              tickFormatter={(val) => format(new Date(String(val)), 'MMM yyyy')}
+              minTickGap={45}
               axisLine={false}
               tickLine={false}
             />
-            <YAxis 
-              stroke="#94a3b8"
+            <YAxis
+              stroke={CHART_TOKENS.axis}
+              tick={{ fontSize: 11 }}
               domain={domain}
-              tickFormatter={(val) => `₹${val.toFixed(0)}`}
+              tickFormatter={(val) => `₹${Number(val).toFixed(0)}`}
               axisLine={false}
               tickLine={false}
-              width={80}
+              width={52}
             />
-            <Tooltip 
-              contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '12px' }}
-              itemStyle={{ color: color }}
-              labelStyle={{ color: '#94a3b8', marginBottom: '8px' }}
-              labelFormatter={(label: any) => format(new Date(label), 'dd MMM yyyy')}
-              formatter={(value: any) => [`₹${Number(value).toFixed(2)}`, 'NAV']}
+            <Tooltip
+              contentStyle={CHART_TOOLTIP_CONTENT_STYLE}
+              itemStyle={{ color }}
+              labelStyle={CHART_TOOLTIP_LABEL_STYLE}
+              labelFormatter={(label) => format(new Date(String(label)), 'dd MMM yyyy')}
+              formatter={(value) => [`₹${Number(value ?? 0).toFixed(2)}`, 'NAV']}
             />
-            <Area 
-              type="monotone" 
-              dataKey="nav" 
-              stroke={color} 
+            <Area
+              type="monotone"
+              dataKey="nav"
+              stroke={color}
               strokeWidth={2}
-              fillOpacity={1} 
-              fill="url(#colorNav)" 
-              activeDot={{ r: 6, fill: color, stroke: '#0f172a', strokeWidth: 2 }}
+              fillOpacity={1}
+              fill="url(#colorNav)"
+              isAnimationActive={false}
+              activeDot={{ r: 6, fill: color, stroke: CHART_TOKENS.surface, strokeWidth: 2 }}
             />
           </AreaChart>
         </ResponsiveContainer>

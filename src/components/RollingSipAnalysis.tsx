@@ -1,111 +1,104 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { generateSipCashFlows, calculateXIRR } from '@/domain/math';
+import {
+  BASE_SIP_UNIT,
+  computeRollingSipBase,
+  parseNavSeries,
+  summarizeSeriesValues,
+} from '@/domain/rolling';
+import {
+  CHART_TOKENS,
+  CHART_TOOLTIP_CONTENT_STYLE,
+  CHART_TOOLTIP_LABEL_STYLE,
+} from '@/lib/chartTheme';
+import { formatINR, formatPctPoints } from '@/lib/formatters';
+import { useDebounce } from '@/hooks/useDebounce';
 import { format } from 'date-fns';
-import { 
-  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  ReferenceLine,
 } from 'recharts';
 
 type RollingSipAnalysisProps = {
-  navs: { date: string, nav: number }[]
+  navs: { date: string; nav: number }[];
 };
 
+const ROLLING_DURATIONS = [0.25, 0.5, 1, 3, 5, 10] as const;
+
 export default function RollingSipAnalysis({ navs }: RollingSipAnalysisProps) {
-  const [sipAmount, setSipAmount] = useState<number>(10000);
+  const [sipInput, setSipInput] = useState<string>('10000');
   const [durationYears, setDurationYears] = useState<number>(3);
 
-  // Convert string dates to Date objects once
-  const parsedNavs = useMemo(() => {
-    return navs.map(n => ({ date: new Date(n.date), nav: n.nav }));
-  }, [navs]);
+  const debouncedInput = useDebounce(sipInput, 250);
+  const parsedAmount = Number(debouncedInput);
+  const validSipAmount =
+    Number.isFinite(parsedAmount) && parsedAmount > 0 ? Math.min(parsedAmount, 100_000_000) : 0;
+
+  const parsedNavs = useMemo(() => parseNavSeries(navs), [navs]);
+
+  const baseSipSeries = useMemo(
+    () => computeRollingSipBase(parsedNavs, durationYears),
+    [parsedNavs, durationYears]
+  );
 
   const rollingData = useMemo(() => {
-    if (parsedNavs.length === 0) return [];
+    if (validSipAmount <= 0) return [];
+    const scale = validSipAmount / BASE_SIP_UNIT;
+    return baseSipSeries.map((pt) => ({
+      endDate: pt.endDate,
+      xirr: pt.xirr,
+      finalAmount: pt.baseFinalAmount * scale,
+    }));
+  }, [baseSipSeries, validSipAmount]);
 
-    const durationDays = durationYears * 365.25;
-    const msPerDay = 1000 * 60 * 60 * 24;
-    const results = [];
-    
-    // We step by 30 days to avoid calculating XIRR for every single day (too slow)
-    // 30 days roughly = 1 month rolling step
-    const step = 30; 
-
-    for (let i = 0; i < parsedNavs.length; i += step) {
-      const startDate = parsedNavs[i].date;
-      const targetEndDate = new Date(startDate.getTime() + durationDays * msPerDay);
-      
-      // Find the end index
-      let endIndex = i;
-      while (endIndex < parsedNavs.length && parsedNavs[endIndex].date < targetEndDate) {
-        endIndex++;
-      }
-
-      if (endIndex >= parsedNavs.length) {
-        // Not enough data for this window
-        break;
-      }
-
-      // We have a window from `i` to `endIndex`
-      // For SIP, we assume monthly investments. Let's slice the navs and pick one day per month
-      const windowNavs = parsedNavs.slice(i, endIndex + 1);
-      
-      // Downsample to monthly points for the SIP simulation
-      const monthlyNavs = [];
-      let currentMonth = -1;
-      for (const pt of windowNavs) {
-        if (pt.date.getMonth() !== currentMonth) {
-          monthlyNavs.push(pt);
-          currentMonth = pt.date.getMonth();
-        }
-      }
-
-      const flows = generateSipCashFlows(sipAmount, monthlyNavs);
-      const xirr = calculateXIRR(flows);
-      
-      // XIRR is an annualized decimal. Convert to percentage.
-      // Ignore crazy outliers from bad convergence
-      if (xirr > -0.99 && xirr < 2.0) { 
-        results.push({
-          endDate: parsedNavs[endIndex].date.toISOString(),
-          xirr: xirr * 100,
-          finalAmount: flows[flows.length - 1].amount
-        });
-      }
-    }
-
-    return results;
-  }, [parsedNavs, sipAmount, durationYears]);
-
-  const avgXirr = rollingData.length > 0 ? rollingData.reduce((sum, d) => sum + d.xirr, 0) / rollingData.length : 0;
-  const maxXirr = rollingData.length > 0 ? Math.max(...rollingData.map(d => d.xirr)) : 0;
-  const minXirr = rollingData.length > 0 ? Math.min(...rollingData.map(d => d.xirr)) : 0;
-  const avgFinalAmount = rollingData.length > 0 ? rollingData.reduce((sum, d) => sum + d.finalAmount, 0) / rollingData.length : 0;
+  const xirrSummary = useMemo(
+    () => summarizeSeriesValues(rollingData.map((d) => d.xirr)),
+    [rollingData]
+  );
+  const amountSummary = useMemo(
+    () => summarizeSeriesValues(rollingData.map((d) => d.finalAmount)),
+    [rollingData]
+  );
 
   return (
     <div>
-      <div className="flex flex-col md:flex-row md:items-center space-y-4 md:space-y-0 md:space-x-6 mb-8">
+      <div className="flex flex-col md:flex-row md:items-end gap-4 md:gap-6 mb-8">
         <div>
-          <label className="block text-xs font-medium text-zinc-500 mb-1">Monthly SIP (₹)</label>
-          <input 
-            type="number" 
-            value={sipAmount}
-            onChange={(e) => setSipAmount(Number(e.target.value) || 0)}
-            className="bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-teal-500"
+          <label htmlFor="rolling-sip-amount" className="block text-xs font-medium text-zinc-400 mb-1.5">
+            Monthly SIP (₹)
+          </label>
+          <input
+            id="rolling-sip-amount"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={100000000}
+            value={sipInput}
+            onChange={(e) => setSipInput(e.target.value)}
+            className="min-h-[44px] w-full sm:w-48 bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-teal-500 tabular-nums"
           />
         </div>
-        
-        <div>
-          <label className="block text-xs font-medium text-zinc-500 mb-1">Duration</label>
-          <div className="flex bg-zinc-900 border border-zinc-700 rounded-lg p-1">
-            {[0.25, 0.5, 1, 3, 5, 10].map(years => (
+
+        <div className="w-full md:w-auto">
+          <span className="block text-xs font-medium text-zinc-400 mb-1.5">Duration</span>
+          <div className="grid grid-cols-3 sm:flex sm:flex-wrap bg-zinc-900 border border-zinc-700/80 rounded-xl p-1 gap-1">
+            {ROLLING_DURATIONS.map((years) => (
               <button
                 key={years}
+                type="button"
+                aria-pressed={durationYears === years}
                 onClick={() => setDurationYears(years)}
-                className={`px-4 py-1 rounded-md text-sm font-medium transition-colors ${
-                  durationYears === years 
-                    ? 'bg-teal-500 text-zinc-950' 
-                    : 'text-zinc-400 hover:text-white'
+                className={`min-h-[44px] md:min-h-[36px] [@media(pointer:coarse)]:min-h-[44px] px-3 sm:px-3.5 py-1 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+                  durationYears === years
+                    ? 'bg-teal-500 text-zinc-950 font-semibold'
+                    : 'text-zinc-300 hover:text-white'
                 }`}
               >
                 {years === 0.25 ? '3M' : years === 0.5 ? '6M' : `${years}Y`}
@@ -115,70 +108,85 @@ export default function RollingSipAnalysis({ navs }: RollingSipAnalysisProps) {
         </div>
       </div>
 
-      {rollingData.length === 0 ? (
-        <div className="text-zinc-500 text-center py-10">
+      {validSipAmount <= 0 ? (
+        <div role="status" className="text-amber-300 text-sm text-center py-10">
+          Enter a monthly SIP amount greater than ₹0 to run rolling XIRR calculations.
+        </div>
+      ) : rollingData.length === 0 ? (
+        <div className="text-zinc-400 text-sm text-center py-10">
           Not enough historical data for a {durationYears}-year rolling analysis.
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 text-center">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-8 text-center">
             <div className="bg-zinc-900/50 p-4 rounded-xl border border-zinc-800">
-              <div className="text-zinc-500 text-xs">Average XIRR</div>
-              <div className={`text-xl font-bold mt-1 ${avgXirr >= 0 ? 'text-teal-400' : 'text-rose-400'}`}>{avgXirr.toFixed(2)}%</div>
+              <div className="text-zinc-400 text-xs">Average XIRR</div>
+              <div className={`text-lg sm:text-xl font-bold mt-1 tabular-nums ${xirrSummary.avg >= 0 ? 'text-teal-400' : 'text-rose-400'}`}>
+                {formatPctPoints(xirrSummary.avg)}
+              </div>
             </div>
             <div className="bg-zinc-900/50 p-4 rounded-xl border border-zinc-800">
-              <div className="text-zinc-500 text-xs">Max XIRR</div>
-              <div className={`text-xl font-bold mt-1 ${maxXirr >= 0 ? 'text-teal-400' : 'text-rose-400'}`}>{maxXirr.toFixed(2)}%</div>
+              <div className="text-zinc-400 text-xs">Max XIRR</div>
+              <div className={`text-lg sm:text-xl font-bold mt-1 tabular-nums ${xirrSummary.max >= 0 ? 'text-teal-400' : 'text-rose-400'}`}>
+                {formatPctPoints(xirrSummary.max)}
+              </div>
             </div>
             <div className="bg-zinc-900/50 p-4 rounded-xl border border-zinc-800">
-              <div className="text-zinc-500 text-xs">Min XIRR</div>
-              <div className={`text-xl font-bold mt-1 ${minXirr >= 0 ? 'text-teal-400' : 'text-rose-400'}`}>{minXirr.toFixed(2)}%</div>
+              <div className="text-zinc-400 text-xs">Min XIRR</div>
+              <div className={`text-lg sm:text-xl font-bold mt-1 tabular-nums ${xirrSummary.min >= 0 ? 'text-teal-400' : 'text-rose-400'}`}>
+                {formatPctPoints(xirrSummary.min)}
+              </div>
             </div>
             <div className="bg-zinc-900/50 p-4 rounded-xl border border-zinc-800">
-              <div className="text-zinc-500 text-xs">Avg Final Amount</div>
-              <div className="text-xl font-bold text-teal-400 mt-1">₹{avgFinalAmount.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</div>
+              <div className="text-zinc-400 text-xs">Avg Final Amount</div>
+              <div className="text-lg sm:text-xl font-bold text-teal-400 mt-1 tabular-nums">
+                {formatINR(amountSummary.avg)}
+              </div>
             </div>
           </div>
 
-          <div className="h-[300px] w-full mt-4">
+          <div className="h-[260px] sm:h-[300px] w-full mt-4">
             <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={rollingData} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#334155" vertical={false} />
-            <XAxis 
-              dataKey="endDate" 
-              stroke="#94a3b8" 
-              tickFormatter={(val) => format(new Date(val), 'MMM yy')}
-              minTickGap={30}
-              axisLine={false}
-              tickLine={false}
-            />
-            <YAxis 
-              stroke="#94a3b8"
-              tickFormatter={(val) => `${val.toFixed(0)}%`}
-              axisLine={false}
-              tickLine={false}
-              width={80}
-            />
-            <ReferenceLine y={0} stroke="#94a3b8" strokeDasharray="3 3" opacity={0.5} />
-            <Tooltip 
-              contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '12px' }}
-              itemStyle={{ color: '#2dd4bf' }}
-              labelStyle={{ color: '#94a3b8', marginBottom: '8px' }}
-              labelFormatter={(label: any) => format(new Date(label), 'MMM yyyy')}
-              formatter={(value: any) => [`${Number(value).toFixed(2)}%`, 'Rolling XIRR']}
-            />
-            <Line 
-              type="monotone" 
-              dataKey="xirr" 
-              stroke="#2dd4bf" 
-              strokeWidth={2} 
-              dot={false}
-              activeDot={{ r: 6, fill: '#2dd4bf', stroke: '#0f172a', strokeWidth: 2 }}
-            />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
-      </>
+              <LineChart data={rollingData} margin={{ top: 10, right: 8, left: 0, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke={CHART_TOKENS.grid} vertical={false} />
+                <XAxis
+                  dataKey="endDate"
+                  stroke={CHART_TOKENS.axis}
+                  tick={{ fontSize: 11 }}
+                  tickFormatter={(val) => format(new Date(String(val)), 'MMM yy')}
+                  minTickGap={30}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  stroke={CHART_TOKENS.axis}
+                  tick={{ fontSize: 11 }}
+                  tickFormatter={(val) => `${Number(val).toFixed(0)}%`}
+                  axisLine={false}
+                  tickLine={false}
+                  width={48}
+                />
+                <ReferenceLine y={0} stroke={CHART_TOKENS.axis} strokeDasharray="3 3" opacity={0.5} />
+                <Tooltip
+                  contentStyle={CHART_TOOLTIP_CONTENT_STYLE}
+                  itemStyle={{ color: CHART_TOKENS.positive }}
+                  labelStyle={CHART_TOOLTIP_LABEL_STYLE}
+                  labelFormatter={(label) => format(new Date(String(label)), 'MMM yyyy')}
+                  formatter={(value) => [`${Number(value ?? 0).toFixed(2)}%`, 'Rolling XIRR']}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="xirr"
+                  stroke={CHART_TOKENS.positive}
+                  strokeWidth={2}
+                  dot={false}
+                  isAnimationActive={false}
+                  activeDot={{ r: 6, fill: CHART_TOKENS.positive, stroke: CHART_TOKENS.surface, strokeWidth: 2 }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </>
       )}
     </div>
   );

@@ -1,4 +1,6 @@
 import React from 'react';
+import { BarChart3 } from 'lucide-react';
+import { formatCapturePct, formatNum, formatPct, isValidNumber } from '@/lib/formatters';
 
 type FundStats = {
   name: string;
@@ -18,85 +20,112 @@ type Props = {
   funds: FundStats[];
 };
 
-const isValidNumber = (val: any): val is number => {
-  return val != null && typeof val === 'number' && !isNaN(val) && isFinite(val);
+type BulletSegment = {
+  text: string;
+  strong?: boolean;
 };
 
 export default function AutoAnalysis({ funds }: Props) {
   if (funds.length < 2) return null;
 
-  const validReturns = funds.filter(f => isValidNumber(f.return3Y));
+  const validReturns = funds.filter((f) => isValidNumber(f.return3Y));
   validReturns.sort((a, b) => (b.return3Y || 0) - (a.return3Y || 0));
 
-  const validSharpe = funds.filter(f => isValidNumber(f.sharpeRatio));
+  const validSharpe = funds.filter((f) => isValidNumber(f.sharpeRatio));
   validSharpe.sort((a, b) => (b.sharpeRatio || 0) - (a.sharpeRatio || 0));
 
-  const validBeta = funds.filter(f => isValidNumber(f.beta));
-  validBeta.sort((a, b) => (a.beta || 0) - (b.beta || 0)); // Lower beta is less volatile
+  const validBeta = funds.filter((f) => isValidNumber(f.beta));
+  validBeta.sort((a, b) => (a.beta || 0) - (b.beta || 0));
 
-  const bullets: string[] = [];
+  const bullets: BulletSegment[][] = [];
 
-  // Performance bullet
   if (validReturns.length > 1) {
-    bullets.push(
-      `**${validReturns[0].name}** has delivered the highest annualized return over 3 years (${((validReturns[0].return3Y || 0) * 100).toFixed(2)}%), outperforming the others.`
-    );
+    bullets.push([
+      { text: validReturns[0].name, strong: true },
+      {
+        text: ` recorded the highest 3-year annualized return (${formatPct(validReturns[0].return3Y)}) among the compared funds.`,
+      },
+    ]);
   }
 
-  // Risk-adjusted returns (Sharpe)
   if (validSharpe.length > 1) {
     if (validSharpe[0].name === validReturns[0]?.name) {
-      bullets.push(
-        `It also boasts the best risk-adjusted performance with a Sharpe Ratio of ${validSharpe[0].sharpeRatio?.toFixed(2)}, indicating superior returns for the risk taken.`
-      );
+      bullets.push([
+        {
+          text: `It also recorded the highest Sharpe Ratio (${formatNum(validSharpe[0].sharpeRatio)}), reflecting stronger return per unit of total volatility.`,
+        },
+      ]);
     } else {
-      bullets.push(
-        `However, **${validSharpe[0].name}** offers better risk-adjusted returns (Sharpe Ratio: ${validSharpe[0].sharpeRatio?.toFixed(2)}), making it a potentially smoother ride.`
-      );
+      bullets.push([
+        { text: validSharpe[0].name, strong: true },
+        {
+          text: ` recorded a higher Sharpe Ratio (${formatNum(validSharpe[0].sharpeRatio)}), indicating higher return per unit of total volatility.`,
+        },
+      ]);
     }
   }
 
-  // Alpha (excess return over benchmark)
-  const validAlpha = funds.filter(f => isValidNumber(f.alpha));
+  const validAlpha = funds.filter((f) => isValidNumber(f.alpha));
   validAlpha.sort((a, b) => (b.alpha || 0) - (a.alpha || 0));
   if (validAlpha.length > 1 && (validAlpha[0].alpha || 0) > 0) {
-    bullets.push(
-      `**${validAlpha[0].name}** generated the highest excess alpha of ${((validAlpha[0].alpha || 0) * 100).toFixed(2)}% over the benchmark index.`
-    );
+    bullets.push([
+      { text: validAlpha[0].name, strong: true },
+      {
+        text: ` generated the highest excess Alpha (${formatPct(validAlpha[0].alpha)}) relative to the Nifty 50 benchmark.`,
+      },
+    ]);
   }
 
-  // Volatility (Beta)
   if (validBeta.length > 1) {
-    if (validBeta[0].beta && validBeta[0].beta < 1) {
-      bullets.push(
-        `**${validBeta[0].name}** is the least volatile compared to the benchmark index (Beta: ${validBeta[0].beta.toFixed(2)}), making it a defensive choice.`
-      );
+    if ((validBeta[0].beta ?? 1) < 1) {
+      bullets.push([
+        { text: validBeta[0].name, strong: true },
+        {
+          text: ` showed the lowest market sensitivity (Beta: ${formatNum(validBeta[0].beta)}), fluctuating less than the benchmark.`,
+        },
+      ]);
     } else {
-      bullets.push(
-        `All compared funds show high sensitivity to market movements, with **${validBeta[validBeta.length - 1].name}** being the most aggressive (Beta: ${validBeta[validBeta.length - 1].beta?.toFixed(2)}).`
-      );
+      const highestBeta = validBeta[validBeta.length - 1];
+      bullets.push([
+        {
+          text: 'All compared funds showed Beta >= 1.0, with ',
+        },
+        { text: highestBeta.name, strong: true },
+        {
+          text: ` showing the highest sensitivity to benchmark moves (Beta: ${formatNum(highestBeta.beta)}).`,
+        },
+      ]);
     }
   }
 
-  // Downside protection (Sortino)
-  const validSortino = funds.filter(f => isValidNumber(f.sortinoRatio));
+  const validSortino = funds.filter((f) => isValidNumber(f.sortinoRatio));
   validSortino.sort((a, b) => (b.sortinoRatio || 0) - (a.sortinoRatio || 0));
   if (validSortino.length > 1) {
-    bullets.push(
-      `For downside protection, **${validSortino[0].name}** stands out with the highest Sortino Ratio (${validSortino[0].sortinoRatio?.toFixed(2)}), meaning it penalizes negative volatility less.`
-    );
+    bullets.push([
+      { text: validSortino[0].name, strong: true },
+      {
+        text: ` had the highest Sortino Ratio (${formatNum(validSortino[0].sortinoRatio)}), measuring excess return relative to downside deviation.`,
+      },
+    ]);
   }
 
-  // Market Capture Ratios
-  const validUpCapture = funds.filter(f => isValidNumber(f.upsideCapture));
+  const validUpCapture = funds.filter((f) => isValidNumber(f.upsideCapture));
   validUpCapture.sort((a, b) => (b.upsideCapture || 0) - (a.upsideCapture || 0));
-  const validDownCapture = funds.filter(f => isValidNumber(f.downsideCapture));
-  validDownCapture.sort((a, b) => (a.downsideCapture || 0) - (b.downsideCapture || 0)); // Lower down-capture is better
+  const validDownCapture = funds.filter((f) => isValidNumber(f.downsideCapture));
+  validDownCapture.sort((a, b) => (a.downsideCapture || 0) - (b.downsideCapture || 0));
 
   if (validUpCapture.length > 1 && validDownCapture.length > 1) {
-    bullets.push(
-      `In bull markets, **${validUpCapture[0].name}** captures ${validUpCapture[0].upsideCapture?.toFixed(1)}% of upside moves, while **${validDownCapture[0].name}** best resists market drops (Downside Capture: ${validDownCapture[0].downsideCapture?.toFixed(1)}%).`
-    );
+    bullets.push([
+      { text: 'During benchmark rallies, ' },
+      { text: validUpCapture[0].name, strong: true },
+      {
+        text: ` captured ${formatCapturePct(validUpCapture[0].upsideCapture)} of upside moves; during drawdowns, `,
+      },
+      { text: validDownCapture[0].name, strong: true },
+      {
+        text: ` had the lowest downside capture (${formatCapturePct(validDownCapture[0].downsideCapture)}).`,
+      },
+    ]);
   }
 
   if (bullets.length === 0) {
@@ -104,19 +133,31 @@ export default function AutoAnalysis({ funds }: Props) {
   }
 
   return (
-    <div className="bg-zinc-900/50 backdrop-blur-xl border border-teal-900/50 p-6 rounded-2xl shadow-lg mt-8 relative overflow-hidden">
-      <div className="absolute top-0 left-0 w-1 h-full bg-teal-500"></div>
-      <h2 className="text-xl font-bold text-white mb-4 flex items-center">
-        <span className="text-teal-400 mr-2">✨</span> AI Summary & Comparison Insights
+    <section className="bg-zinc-900/60 backdrop-blur-xl border border-teal-500/30 p-5 sm:p-6 rounded-2xl shadow-lg mt-8">
+      <h2 className="text-lg sm:text-xl font-bold text-white mb-4 flex items-center gap-2.5">
+        <BarChart3 className="w-5 h-5 text-teal-400 shrink-0" />
+        <span>Metric Comparison Summary</span>
       </h2>
       <ul className="space-y-3">
-        {bullets.map((bullet, idx) => (
-          <li key={idx} className="flex items-start text-zinc-300 text-sm">
-            <span className="text-teal-500 mr-2 mt-0.5">•</span>
-            <span dangerouslySetInnerHTML={{ __html: bullet.replace(/\*\*(.*?)\*\*/g, '<strong class="text-white">$1</strong>') }} />
+        {bullets.map((segments, idx) => (
+          <li key={idx} className="flex items-start text-zinc-300 text-sm leading-relaxed">
+            <span className="text-teal-400 mr-2.5 mt-0.5 shrink-0" aria-hidden="true">
+              -
+            </span>
+            <span>
+              {segments.map((seg, sIdx) =>
+                seg.strong ? (
+                  <strong key={sIdx} className="text-white font-semibold">
+                    {seg.text}
+                  </strong>
+                ) : (
+                  <React.Fragment key={sIdx}>{seg.text}</React.Fragment>
+                )
+              )}
+            </span>
           </li>
         ))}
       </ul>
-    </div>
+    </section>
   );
 }
