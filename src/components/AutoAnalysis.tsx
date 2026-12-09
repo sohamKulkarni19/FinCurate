@@ -133,21 +133,21 @@ export default function AutoAnalysis({ funds }: Props) {
   }
 
   return (
-    <section className="bg-zinc-900/60 backdrop-blur-xl border border-teal-500/30 p-5 sm:p-6 rounded-2xl shadow-lg mt-8">
-      <h2 className="text-lg sm:text-xl font-bold text-white mb-4 flex items-center gap-2.5">
-        <BarChart3 className="w-5 h-5 text-teal-400 shrink-0" />
+    <section className="bg-[#121417] border border-[#23262d] p-5 sm:p-6 rounded-xl mt-6 sm:mt-8">
+      <h2 className="text-base sm:text-lg font-semibold text-[#f2f1ec] mb-4 flex items-center gap-2.5">
+        <BarChart3 className="w-4 h-4 text-[#2ea89c] shrink-0" />
         <span>Metric Comparison Summary</span>
       </h2>
-      <ul className="space-y-3">
+      <ul className="space-y-2.5">
         {bullets.map((segments, idx) => (
-          <li key={idx} className="flex items-start text-zinc-300 text-sm leading-relaxed">
-            <span className="text-teal-400 mr-2.5 mt-0.5 shrink-0" aria-hidden="true">
+          <li key={idx} className="flex items-start text-[#a2a6b0] text-sm leading-relaxed">
+            <span className="text-[#2ea89c] mr-2.5 mt-0.5 shrink-0 font-num" aria-hidden="true">
               -
             </span>
             <span>
               {segments.map((seg, sIdx) =>
                 seg.strong ? (
-                  <strong key={sIdx} className="text-white font-semibold">
+                  <strong key={sIdx} className="text-[#f2f1ec] font-medium">
                     {seg.text}
                   </strong>
                 ) : (

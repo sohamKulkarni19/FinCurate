@@ -2,12 +2,9 @@
 
 import { useMemo, useState } from 'react';
 import { calculateCAGR } from '@/domain/math';
-import {
-  CHART_TOKENS,
-  CHART_TOOLTIP_CONTENT_STYLE,
-  CHART_TOOLTIP_LABEL_STYLE,
-} from '@/lib/chartTheme';
+import { CHART_TOKENS } from '@/lib/chartTheme';
 import { formatPctPoints } from '@/lib/formatters';
+import { ChartTooltip } from '@/components/ChartTooltip';
 import {
   AreaChart,
   Area,
@@ -52,7 +49,7 @@ export default function FundChart({ data }: FundChartProps) {
 
   if (chartData.length < 2) {
     return (
-      <div className="py-12 text-center text-sm text-zinc-400">
+      <div className="py-12 text-center text-sm text-[#a2a6b0]">
         Not enough NAV observations to render a chart for the selected window.
       </div>
     );
@@ -66,10 +63,8 @@ export default function FundChart({ data }: FundChartProps) {
   }
 
   const domain = [Math.max(0, minNav * 0.9), maxNav * 1.1];
-
   const isPositive = chartData[chartData.length - 1].nav >= chartData[0].nav;
   const color = isPositive ? CHART_TOKENS.positive : CHART_TOKENS.negative;
-
   const isAnnualized = duration !== '3M' && duration !== '6M';
 
   const displayReturn = isAnnualized
@@ -81,27 +76,27 @@ export default function FundChart({ data }: FundChartProps) {
 
   return (
     <div>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
         <div className="text-sm font-medium">
-          <span className="text-zinc-400 mr-2">
+          <span className="text-[#8a8f9b] mr-2">
             {isAnnualized ? 'Annualized Return:' : 'Absolute Return:'}
           </span>
-          <span className={`tabular-nums ${isPositive ? 'text-teal-400' : 'text-rose-400'}`}>
+          <span className={`font-num font-semibold ${isPositive ? 'text-[#34b89a]' : 'text-[#d96b78]'}`}>
             {displayReturn > 0 ? '+' : ''}
             {formatPctPoints(displayReturn)}
           </span>
         </div>
-        <div className="grid grid-cols-3 sm:flex sm:flex-wrap bg-zinc-900 border border-zinc-700/80 rounded-xl p-1 gap-1 w-full sm:w-auto">
+        <div className="grid grid-cols-3 sm:flex sm:flex-wrap bg-[#0f1114] border border-[#23262d] rounded-lg p-0.5 gap-0.5 w-full sm:w-auto">
           {DURATIONS.map((dur) => (
             <button
               key={dur}
               type="button"
               aria-pressed={duration === dur}
               onClick={() => setDuration(dur)}
-              className={`min-h-[44px] md:min-h-[36px] [@media(pointer:coarse)]:min-h-[44px] px-3 sm:px-3.5 py-1 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+              className={`min-h-[44px] md:min-h-[34px] [@media(pointer:coarse)]:min-h-[44px] px-3 py-1 rounded-md text-xs font-num font-medium transition-colors cursor-pointer ${
                 duration === dur
-                  ? 'bg-zinc-700 text-white'
-                  : 'text-zinc-300 hover:text-white'
+                  ? 'bg-[#191c21] border border-[#323640] text-[#f2f1ec]'
+                  : 'text-[#a2a6b0] hover:text-[#f2f1ec] border border-transparent'
               }`}
             >
               {dur}
@@ -114,7 +109,7 @@ export default function FundChart({ data }: FundChartProps) {
           <AreaChart data={chartData} margin={{ top: 10, right: 8, left: 0, bottom: 0 }}>
             <defs>
               <linearGradient id="colorNav" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor={color} stopOpacity={0.3} />
+                <stop offset="5%" stopColor={color} stopOpacity={0.22} />
                 <stop offset="95%" stopColor={color} stopOpacity={0} />
               </linearGradient>
             </defs>
@@ -122,37 +117,39 @@ export default function FundChart({ data }: FundChartProps) {
             <XAxis
               dataKey="date"
               stroke={CHART_TOKENS.axis}
-              tick={{ fontSize: 11 }}
-              tickFormatter={(val) => format(new Date(String(val)), 'MMM yyyy')}
+              tick={{ fontSize: 11, fontFamily: 'var(--font-mono)' }}
+              tickFormatter={(val) => format(new Date(String(val)), 'MMM yy')}
               minTickGap={45}
               axisLine={false}
               tickLine={false}
             />
             <YAxis
               stroke={CHART_TOKENS.axis}
-              tick={{ fontSize: 11 }}
+              tick={{ fontSize: 11, fontFamily: 'var(--font-mono)' }}
               domain={domain}
               tickFormatter={(val) => `₹${Number(val).toFixed(0)}`}
               axisLine={false}
               tickLine={false}
-              width={52}
+              width={54}
             />
             <Tooltip
-              contentStyle={CHART_TOOLTIP_CONTENT_STYLE}
-              itemStyle={{ color }}
-              labelStyle={CHART_TOOLTIP_LABEL_STYLE}
-              labelFormatter={(label) => format(new Date(String(label)), 'dd MMM yyyy')}
-              formatter={(value) => [`₹${Number(value ?? 0).toFixed(2)}`, 'NAV']}
+              cursor={{ stroke: CHART_TOKENS.border, strokeDasharray: '3 3' }}
+              content={
+                <ChartTooltip
+                  formatLabel={(label) => format(new Date(String(label)), 'dd MMM yyyy')}
+                  formatValue={(val) => [`₹${val.toFixed(2)}`, 'NAV']}
+                />
+              }
             />
             <Area
               type="monotone"
               dataKey="nav"
               stroke={color}
-              strokeWidth={2}
+              strokeWidth={1.75}
               fillOpacity={1}
               fill="url(#colorNav)"
               isAnimationActive={false}
-              activeDot={{ r: 6, fill: color, stroke: CHART_TOKENS.surface, strokeWidth: 2 }}
+              activeDot={{ r: 5, fill: color, stroke: CHART_TOKENS.surface, strokeWidth: 2 }}
             />
           </AreaChart>
         </ResponsiveContainer>

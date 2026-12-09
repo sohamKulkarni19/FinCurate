@@ -10,7 +10,7 @@ import {
 } from '@/components/DynamicFundPanels';
 import RefreshDataButton from '@/components/RefreshDataButton';
 import ShortlistButton from '@/components/ShortlistButton';
-import { formatCapturePct, formatNum, formatPct } from '@/lib/formatters';
+import { formatCapturePct, formatNum, formatPct, parseSchemeMeta } from '@/lib/formatters';
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -23,13 +23,13 @@ export default async function FundPage(props: Props) {
   if (!Number.isInteger(schemeCode) || schemeCode <= 0) {
     return (
       <div className="max-w-xl mx-auto py-20 text-center space-y-4">
-        <h1 className="text-2xl font-bold text-white">Invalid Fund Code</h1>
-        <p className="text-sm text-zinc-400">
+        <h1 className="text-2xl font-semibold text-[#f2f1ec]">Invalid Fund Code</h1>
+        <p className="text-sm text-[#a2a6b0]">
           The requested mutual fund scheme code is not valid.
         </p>
         <Link
           href="/"
-          className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-xl bg-teal-500/15 border border-teal-500/40 text-teal-200 text-sm font-medium hover:bg-teal-500/25 transition-colors"
+          className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-lg bg-[#191c21] border border-[#2ea89c] text-[#f2f1ec] text-sm font-medium hover:bg-[#121417] transition-colors"
         >
           Back to Fund Screener
         </Link>
@@ -49,17 +49,17 @@ export default async function FundPage(props: Props) {
   if (loadError || !scheme || scheme.navs.length === 0) {
     return (
       <div className="max-w-xl mx-auto py-20 text-center space-y-4">
-        <h1 className="text-2xl font-bold text-white">
+        <h1 className="text-2xl font-semibold text-[#f2f1ec]">
           {loadError ? 'Unable to Load Fund' : 'Fund Data Unavailable'}
         </h1>
-        <p className="text-sm text-zinc-400">
+        <p className="text-sm text-[#a2a6b0]">
           {loadError
             ? 'There was a problem loading historical NAV data for this scheme. Please try again later.'
             : `No historical NAV observations were found for scheme code ${schemeCode}.`}
         </p>
         <Link
           href="/"
-          className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-xl bg-teal-500/15 border border-teal-500/40 text-teal-200 text-sm font-medium hover:bg-teal-500/25 transition-colors"
+          className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-lg bg-[#191c21] border border-[#2ea89c] text-[#f2f1ec] text-sm font-medium hover:bg-[#121417] transition-colors"
         >
           Back to Fund Screener
         </Link>
@@ -70,6 +70,7 @@ export default async function FundPage(props: Props) {
   const sortedNavs = [...scheme.navs].sort((a, b) => a.navDate.getTime() - b.navDate.getTime());
   const firstNav = sortedNavs[0];
   const latestNav = sortedNavs[sortedNavs.length - 1];
+  const meta = parseSchemeMeta(scheme.name);
 
   const cagr = calculateCAGR(
     { date: firstNav.navDate, nav: firstNav.nav },
@@ -81,18 +82,37 @@ export default async function FundPage(props: Props) {
   );
 
   return (
-    <div className="max-w-6xl mx-auto pt-2 sm:pt-6 pb-16 space-y-8">
-      <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+    <div className="max-w-6xl mx-auto pb-16 space-y-6 sm:space-y-8">
+      {/* Workbench Masthead */}
+      <header className="pb-5 border-b border-[#23262d] flex flex-col md:flex-row md:items-start justify-between gap-4">
         <div className="flex items-start gap-3 sm:gap-4 min-w-0 flex-1">
           <BackButton />
           <div className="min-w-0 flex-1">
-            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-white leading-snug break-words">
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-semibold tracking-[-0.02em] text-[#f2f1ec] leading-snug break-words">
               {scheme.name}
             </h1>
-            <div className="flex flex-wrap items-center gap-2 mt-2 text-xs sm:text-sm text-zinc-400">
-              <span className="tabular-nums">Code: {scheme.schemeCode}</span>
+            <div className="flex flex-wrap items-center gap-2 mt-2 text-xs text-[#a2a6b0]">
+              <span className="font-num px-2 py-0.5 rounded bg-[#121417] border border-[#23262d]">
+                Code: {scheme.schemeCode}
+              </span>
+              {meta.plan && (
+                <span
+                  className={`px-2 py-0.5 rounded border font-medium ${
+                    meta.plan === 'Direct'
+                      ? 'bg-[#2ea89c]/10 border-[#2ea89c]/40 text-[#34b89a]'
+                      : 'bg-[#121417] border-[#23262d] text-[#a2a6b0]'
+                  }`}
+                >
+                  {meta.plan}
+                </span>
+              )}
+              {meta.option && (
+                <span className="px-2 py-0.5 rounded bg-[#121417] border border-[#23262d]">
+                  {meta.option}
+                </span>
+              )}
               {scheme.category && (
-                <span className="px-2.5 py-0.5 bg-zinc-800 text-teal-300 rounded-md">
+                <span className="px-2 py-0.5 bg-[#121417] border border-[#23262d] text-[#a2a6b0] rounded">
                   {scheme.category}
                 </span>
               )}
@@ -103,95 +123,83 @@ export default async function FundPage(props: Props) {
           <ShortlistButton schemeCode={scheme.schemeCode} name={scheme.name} />
           <RefreshDataButton schemeCode={schemeCode} lastSyncedAt={scheme.lastSyncedAt} />
         </div>
-      </div>
+      </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-        <div className="bg-zinc-900/50 backdrop-blur-xl border border-zinc-800 p-5 sm:p-6 rounded-2xl shadow-lg">
-          <h2 className="text-zinc-400 text-sm font-medium">Latest NAV</h2>
-          <p className="text-2xl sm:text-3xl font-bold text-white mt-2 tabular-nums">
+      {/* Joined 3-Column KPI Ledger Strip */}
+      <section className="grid grid-cols-1 md:grid-cols-3 rounded-xl border border-[#23262d] bg-[#121417] divide-y md:divide-y-0 md:divide-x divide-[#23262d]">
+        <div className="p-5 sm:p-6">
+          <h2 className="text-[#8a8f9b] text-xs font-medium uppercase tracking-wider">Latest NAV</h2>
+          <p className="text-2xl sm:text-3xl font-semibold text-[#f2f1ec] mt-2 font-num">
             ₹{latestNav.nav.toFixed(2)}
           </p>
-          <p className="text-xs text-zinc-400 mt-1">As of {format(latestNav.navDate, 'dd MMM yyyy')}</p>
+          <p className="text-xs text-[#8a8f9b] mt-1 font-num">
+            As of {format(latestNav.navDate, 'dd MMM yyyy')}
+          </p>
         </div>
 
-        <div className="bg-zinc-900/50 backdrop-blur-xl border border-zinc-800 p-5 sm:p-6 rounded-2xl shadow-lg">
-          <h2 className="text-zinc-400 text-sm font-medium">Since Inception CAGR</h2>
-          <p className="text-2xl sm:text-3xl font-bold text-teal-400 mt-2 tabular-nums">
+        <div className="p-5 sm:p-6">
+          <h2 className="text-[#8a8f9b] text-xs font-medium uppercase tracking-wider">Since Inception CAGR</h2>
+          <p className="text-2xl sm:text-3xl font-semibold text-[#34b89a] mt-2 font-num">
             {(cagr * 100).toFixed(2)}%
           </p>
-          <p className="text-xs text-zinc-400 mt-1">From {format(firstNav.navDate, 'dd MMM yyyy')}</p>
+          <p className="text-xs text-[#8a8f9b] mt-1 font-num">
+            From {format(firstNav.navDate, 'dd MMM yyyy')}
+          </p>
         </div>
 
-        <div className="bg-zinc-900/50 backdrop-blur-xl border border-zinc-800 p-5 sm:p-6 rounded-2xl shadow-lg">
-          <h2 className="text-zinc-400 text-sm font-medium">Max Drawdown</h2>
-          <p className="text-2xl sm:text-3xl font-bold text-rose-400 mt-2 tabular-nums">
+        <div className="p-5 sm:p-6">
+          <h2 className="text-[#8a8f9b] text-xs font-medium uppercase tracking-wider">Max Drawdown</h2>
+          <p className="text-2xl sm:text-3xl font-semibold text-[#d96b78] mt-2 font-num">
             {(maxDrawdown * 100).toFixed(2)}%
           </p>
-          <p className="text-xs text-zinc-400 mt-1">Maximum historical peak-to-trough decline</p>
-        </div>
-      </div>
-
-      {/* Risk & Benchmark Ratios */}
-      <section className="bg-zinc-900/50 backdrop-blur-xl border border-zinc-800 p-5 sm:p-6 rounded-2xl shadow-lg">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
-          <h2 className="text-lg sm:text-xl font-bold text-white">Risk &amp; Benchmark Analytics</h2>
-          <span className="text-xs text-zinc-400">Benchmark: Nifty 50 (^NSEI) · Risk-free: 6% p.a. · Informational only</span>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 sm:gap-6">
-          <div>
-            <h3 className="text-zinc-400 text-xs">Sharpe Ratio</h3>
-            <p className="text-lg font-semibold text-zinc-200 tabular-nums mt-1">
-              {formatNum(scheme.sharpeRatio)}
-            </p>
-          </div>
-          <div>
-            <h3 className="text-zinc-400 text-xs">Sortino Ratio</h3>
-            <p className="text-lg font-semibold text-zinc-200 tabular-nums mt-1">
-              {formatNum(scheme.sortinoRatio)}
-            </p>
-          </div>
-          <div>
-            <h3 className="text-zinc-400 text-xs">Beta</h3>
-            <p className="text-lg font-semibold text-zinc-200 tabular-nums mt-1">
-              {formatNum(scheme.beta)}
-            </p>
-          </div>
-          <div>
-            <h3 className="text-zinc-400 text-xs">Alpha</h3>
-            <p className="text-lg font-semibold text-zinc-200 tabular-nums mt-1">
-              {formatPct(scheme.alpha)}
-            </p>
-          </div>
-          <div>
-            <h3 className="text-zinc-400 text-xs">Upside Capture</h3>
-            <p className="text-lg font-semibold text-zinc-200 tabular-nums mt-1">
-              {formatCapturePct(scheme.upsideCapture, 2)}
-            </p>
-          </div>
-          <div>
-            <h3 className="text-zinc-400 text-xs">Downside Capture</h3>
-            <p className="text-lg font-semibold text-zinc-200 tabular-nums mt-1">
-              {formatCapturePct(scheme.downsideCapture, 2)}
-            </p>
-          </div>
-          <div>
-            <h3 className="text-zinc-400 text-xs">Information Ratio</h3>
-            <p className="text-lg font-semibold text-zinc-200 tabular-nums mt-1">
-              {formatNum(scheme.informationRatio)}
-            </p>
-          </div>
+          <p className="text-xs text-[#8a8f9b] mt-1">Historical peak-to-trough decline</p>
         </div>
       </section>
 
-      <section className="bg-zinc-900/50 backdrop-blur-xl border border-zinc-800 p-5 sm:p-6 rounded-2xl shadow-lg">
-        <h2 className="text-lg sm:text-xl font-bold text-white mb-6">Historical NAV</h2>
+      {/* Risk & Benchmark Analytics */}
+      <section className="bg-[#121417] border border-[#23262d] p-5 sm:p-6 rounded-xl">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-[#23262d]">
+          <h2 className="text-base sm:text-lg font-semibold text-[#f2f1ec]">
+            Risk &amp; Benchmark Analytics
+          </h2>
+          <span className="text-xs text-[#8a8f9b] font-num">
+            Benchmark: Nifty 50 (^NSEI) · RF: 6.00% p.a. · Informational only
+          </span>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
+          {[
+            { label: 'Sharpe Ratio', value: formatNum(scheme.sharpeRatio) },
+            { label: 'Sortino Ratio', value: formatNum(scheme.sortinoRatio) },
+            { label: 'Beta', value: formatNum(scheme.beta) },
+            { label: 'Alpha', value: formatPct(scheme.alpha, true) },
+            { label: 'Upside Capture', value: formatCapturePct(scheme.upsideCapture, 2) },
+            { label: 'Downside Capture', value: formatCapturePct(scheme.downsideCapture, 2) },
+            { label: 'Information Ratio', value: formatNum(scheme.informationRatio) },
+          ].map((item) => (
+            <div
+              key={item.label}
+              className="rounded-lg bg-[#0f1114] border border-[#23262d] px-3.5 py-3"
+            >
+              <h3 className="text-[#8a8f9b] text-xs">{item.label}</h3>
+              <p className="text-base sm:text-lg font-semibold text-[#f2f1ec] font-num mt-1">
+                {item.value}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="bg-[#121417] border border-[#23262d] p-5 sm:p-6 rounded-xl">
+        <h2 className="text-base sm:text-lg font-semibold text-[#f2f1ec] mb-4">Historical NAV</h2>
         <DynamicFundChart data={sortedNavs.map((n) => ({ date: n.navDate.toISOString(), nav: n.nav }))} />
       </section>
 
-      <section className="bg-zinc-900/50 backdrop-blur-xl border border-zinc-800 p-5 sm:p-6 rounded-2xl shadow-lg">
-        <h2 className="text-lg sm:text-xl font-bold text-white mb-2">Rolling SIP Returns (XIRR)</h2>
-        <p className="text-zinc-400 text-sm mb-6">
-          Calculate the actual annualized returns (XIRR) for a fixed monthly investment over rolling durations.
+      <section className="bg-[#121417] border border-[#23262d] p-5 sm:p-6 rounded-xl">
+        <h2 className="text-base sm:text-lg font-semibold text-[#f2f1ec] mb-1">
+          Rolling SIP Returns (XIRR)
+        </h2>
+        <p className="text-[#a2a6b0] text-sm mb-5">
+          Annualized returns (XIRR) for a fixed monthly investment across rolling windows.
         </p>
 
         <DynamicRollingSipAnalysis
@@ -199,10 +207,12 @@ export default async function FundPage(props: Props) {
         />
       </section>
 
-      <section className="bg-zinc-900/50 backdrop-blur-xl border border-zinc-800 p-5 sm:p-6 rounded-2xl shadow-lg">
-        <h2 className="text-lg sm:text-xl font-bold text-white mb-2">Rolling Lumpsum Returns (CAGR)</h2>
-        <p className="text-zinc-400 text-sm mb-6">
-          Calculate the annualized returns (CAGR) for a one-time investment over rolling durations.
+      <section className="bg-[#121417] border border-[#23262d] p-5 sm:p-6 rounded-xl">
+        <h2 className="text-base sm:text-lg font-semibold text-[#f2f1ec] mb-1">
+          Rolling Lumpsum Returns (CAGR)
+        </h2>
+        <p className="text-[#a2a6b0] text-sm mb-5">
+          Annualized returns (CAGR) for a one-time investment across rolling windows.
         </p>
 
         <DynamicRollingLumpsumAnalysis
@@ -210,7 +220,7 @@ export default async function FundPage(props: Props) {
         />
       </section>
 
-      <p className="text-xs text-zinc-400 text-center">
+      <p className="text-xs text-[#8a8f9b] text-center">
         Benchmark: Nifty 50 (^NSEI) · Risk-free rate: 6% p.a. · Historical analytics are provided for educational and informational purposes only and do not constitute investment advice.
       </p>
     </div>

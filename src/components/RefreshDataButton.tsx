@@ -32,24 +32,24 @@ export default function RefreshDataButton({
   };
 
   return (
-    <div className="flex flex-col items-start sm:items-end gap-1.5">
+    <div className="flex flex-col items-start sm:items-end gap-1">
       <button
         type="button"
         onClick={handleRefresh}
         disabled={loading}
         aria-busy={loading}
-        className="inline-flex items-center justify-center space-x-2 min-h-[44px] bg-teal-500/10 border border-teal-500/30 text-teal-300 hover:bg-teal-500/20 px-4 py-2 rounded-xl text-sm font-medium transition-colors disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+        className="inline-flex items-center justify-center gap-2 min-h-[44px] bg-[#121417] border border-[#23262d] text-[#f2f1ec] hover:border-[#2ea89c] px-4 py-2 rounded-lg text-xs font-medium transition-colors disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
       >
-        <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
-        <span>{loading ? 'Refreshing...' : 'Refresh Data'}</span>
+        <RefreshCw size={14} className={`text-[#2ea89c] ${loading ? 'animate-spin' : ''}`} />
+        <span>{loading ? 'Refreshing...' : 'Refresh NAV'}</span>
       </button>
       {mounted && lastSyncedAt && (
-        <span className="text-xs text-zinc-400">
-          Last updated: {format(lastSyncedAt, 'dd MMM yyyy, h:mm a')}
+        <span className="text-[11px] text-[#8a8f9b] font-num">
+          Synced {format(lastSyncedAt, 'dd MMM yyyy, h:mm a')}
         </span>
       )}
       {errorMsg && (
-        <span role="alert" className="text-xs text-rose-300 flex items-center gap-1">
+        <span role="alert" className="text-xs text-[#d96b78] flex items-center gap-1">
           <AlertCircle size={13} className="shrink-0" />
           <span>{errorMsg}</span>
         </span>

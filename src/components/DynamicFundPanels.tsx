@@ -6,10 +6,10 @@ function ChartPanelSkeleton({ heightClass = 'h-[320px] sm:h-[400px]' }: { height
   return (
     <div className="space-y-4 animate-pulse" aria-hidden="true">
       <div className="flex flex-col sm:flex-row justify-between gap-3">
-        <div className="h-5 bg-zinc-800 rounded w-40" />
-        <div className="h-10 bg-zinc-800 rounded-xl w-full sm:w-64" />
+        <div className="h-5 bg-[#191c21] rounded w-40" />
+        <div className="h-9 bg-[#0f1114] border border-[#23262d] rounded-lg w-full sm:w-64" />
       </div>
-      <div className={`${heightClass} bg-zinc-900/70 border border-zinc-800/70 rounded-xl w-full`} />
+      <div className={`${heightClass} bg-[#0f1114] border border-[#23262d] rounded-lg w-full`} />
     </div>
   );
 }

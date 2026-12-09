@@ -35,10 +35,10 @@ export function formatINR(val?: number | null, fractionDigits = 0): string {
 
 /** Return semantic color class for positive, negative, or missing return values. */
 export function returnColorClass(val?: number | null): string {
-  if (!isValidNumber(val)) return 'text-zinc-400';
-  if (val > 0) return 'text-teal-400';
-  if (val < 0) return 'text-rose-400';
-  return 'text-zinc-300';
+  if (!isValidNumber(val)) return 'text-[#8a8f9b]';
+  if (val > 0) return 'text-[#34b89a]';
+  if (val < 0) return 'text-[#d96b78]';
+  return 'text-[#a2a6b0]';
 }
 
 /** Extract Indian mutual fund plan (Direct/Regular) and option (Growth/IDCW) tags from scheme name. */

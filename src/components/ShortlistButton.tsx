@@ -18,7 +18,7 @@ export default function ShortlistButton({ schemeCode, name, compact = false }: P
   const removeFund = useShortlistStore((state) => state.removeFund);
 
   const sizeClass = compact
-    ? 'min-w-[44px] min-h-[44px] md:min-w-[36px] md:min-h-[36px] [@media(pointer:coarse)]:min-w-[44px] [@media(pointer:coarse)]:min-h-[44px]'
+    ? 'min-w-[44px] min-h-[44px] md:min-w-[34px] md:min-h-[34px] [@media(pointer:coarse)]:min-w-[44px] [@media(pointer:coarse)]:min-h-[44px]'
     : 'min-w-[44px] min-h-[44px]';
 
   if (!mounted) {
@@ -43,14 +43,14 @@ export default function ShortlistButton({ schemeCode, name, compact = false }: P
       onClick={toggle}
       aria-pressed={isShortlisted}
       aria-label={label}
-      className={`inline-flex items-center justify-center ${sizeClass} rounded-xl border transition-colors shrink-0 cursor-pointer ${
+      className={`inline-flex items-center justify-center ${sizeClass} rounded-lg border transition-colors shrink-0 cursor-pointer ${
         isShortlisted
-          ? 'bg-teal-500/20 border-teal-500/40 text-teal-300 hover:bg-teal-500/30'
-          : 'bg-zinc-900/80 border-zinc-700/70 text-zinc-400 hover:text-white hover:bg-zinc-800 hover:border-zinc-600'
+          ? 'bg-[#2ea89c]/15 border-[#2ea89c]/60 text-[#34b89a] hover:bg-[#2ea89c]/25'
+          : 'bg-[#0f1114] border-[#23262d] text-[#8a8f9b] hover:text-[#f2f1ec] hover:border-[#323640]'
       }`}
       title={isShortlisted ? 'Remove from Shortlist' : 'Add to Shortlist'}
     >
-      {isShortlisted ? <BookmarkCheck size={compact ? 17 : 20} /> : <Bookmark size={compact ? 17 : 20} />}
+      {isShortlisted ? <BookmarkCheck size={compact ? 16 : 18} /> : <Bookmark size={compact ? 16 : 18} />}
     </button>
   );
 }

@@ -17,7 +17,7 @@ import {
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
-  Filter,
+  SlidersHorizontal,
   RotateCcw,
   Search,
   X,
@@ -27,21 +27,7 @@ import {
 
 const STORAGE_KEY = 'fincurate_active_filters';
 
-const POPULAR_CATEGORIES = [
-  { key: 'all', label: 'All Categories' },
-  { key: 'equity', label: 'Equity' },
-  { key: 'debt', label: 'Debt' },
-  { key: 'hybrid', label: 'Hybrid' },
-  { key: 'large_cap', label: 'Large Cap' },
-  { key: 'mid_cap', label: 'Mid Cap' },
-  { key: 'small_cap', label: 'Small Cap' },
-  { key: 'flexi_cap', label: 'Flexi Cap' },
-  { key: 'elss', label: 'ELSS' },
-  { key: 'index_etf', label: 'Index / ETF' },
-];
-
 const EQUITY_OPTIONS = [
-  { key: '', label: 'Select Equity Category...' },
   { key: 'equity', label: 'All Equity' },
   { key: 'large_cap', label: 'Large Cap Fund' },
   { key: 'mid_cap', label: 'Mid Cap Fund' },
@@ -54,10 +40,9 @@ const EQUITY_OPTIONS = [
   { key: 'value_contra', label: 'Value / Contra Fund' },
   { key: 'focused', label: 'Focused Fund' },
   { key: 'dividend_yield', label: 'Dividend Yield Fund' },
-];
+] as const;
 
 const DEBT_OPTIONS = [
-  { key: '', label: 'Select Debt Category...' },
   { key: 'debt', label: 'All Debt & Income' },
   { key: 'liquid', label: 'Liquid Fund' },
   { key: 'overnight', label: 'Overnight Fund' },
@@ -73,10 +58,9 @@ const DEBT_OPTIONS = [
   { key: 'dynamic_bond', label: 'Dynamic Bond' },
   { key: 'floater', label: 'Floater Fund' },
   { key: 'credit_risk', label: 'Credit Risk Fund' },
-];
+] as const;
 
 const HYBRID_OPTIONS = [
-  { key: '', label: 'Select Hybrid Category...' },
   { key: 'hybrid', label: 'All Hybrid' },
   { key: 'aggressive_hybrid', label: 'Aggressive Hybrid Fund' },
   { key: 'conservative_hybrid', label: 'Conservative Hybrid Fund' },
@@ -84,18 +68,45 @@ const HYBRID_OPTIONS = [
   { key: 'arbitrage', label: 'Arbitrage Fund' },
   { key: 'equity_savings', label: 'Equity Savings' },
   { key: 'multi_asset', label: 'Multi Asset Allocation' },
-];
+] as const;
 
 const OTHER_OPTIONS = [
-  { key: '', label: 'Select Passive / Other...' },
   { key: 'index_etf', label: 'All Passive & Other' },
   { key: 'index_funds', label: 'Index Funds' },
   { key: 'etf', label: 'Exchange Traded Funds (ETFs)' },
   { key: 'fof', label: 'Fund of Funds (FoF)' },
   { key: 'solution_oriented', label: 'Solution Oriented (Retirement/Child)' },
+] as const;
+
+const ALL_CATEGORY_LABELS: Record<string, string> = Object.fromEntries([
+  ...EQUITY_OPTIONS.map((c) => [c.key, c.label]),
+  ...DEBT_OPTIONS.map((c) => [c.key, c.label]),
+  ...HYBRID_OPTIONS.map((c) => [c.key, c.label]),
+  ...OTHER_OPTIONS.map((c) => [c.key, c.label]),
+]);
+
+const QUICK_PRESETS: {
+  id: string;
+  label: string;
+  plan?: 'direct' | 'regular';
+  category?: string;
+  sortBy?: FilterOptions['sortBy'];
+  sortOrder?: 'asc' | 'desc';
+}[] = [
+  { id: 'all', label: 'All Schemes' },
+  { id: 'direct_equity', label: 'Direct Equity', plan: 'direct', category: 'equity', sortBy: 'return3Y', sortOrder: 'desc' },
+  { id: 'elss', label: 'ELSS Tax Saver', plan: 'direct', category: 'elss', sortBy: 'return3Y', sortOrder: 'desc' },
+  { id: 'baf', label: 'Balanced Advantage', plan: 'direct', category: 'balanced_advantage', sortBy: 'sharpeRatio', sortOrder: 'desc' },
+  { id: 'index', label: 'Index & ETF', plan: 'direct', category: 'index_etf', sortBy: 'return3Y', sortOrder: 'desc' },
+  { id: 'debt', label: 'Debt & Liquid', plan: 'direct', category: 'debt', sortBy: 'return1Y', sortOrder: 'desc' },
 ];
 
-const SORT_FIELDS: { key: NonNullable<FilterOptions['sortBy']>; label: string; tip?: string; defaultOrder?: 'asc' | 'desc' }[] = [
+const SORT_FIELDS: {
+  key: NonNullable<FilterOptions['sortBy']>;
+  label: string;
+  tip?: string;
+  defaultOrder?: 'asc' | 'desc';
+}[] = [
   { key: 'return1Y', label: '1Y Ret' },
   { key: 'return3Y', label: '3Y Ret' },
   { key: 'return5Y', label: '5Y Ret' },
@@ -108,15 +119,6 @@ const SORT_FIELDS: { key: NonNullable<FilterOptions['sortBy']>; label: string; t
   { key: 'informationRatio', label: 'Info Ratio', tip: 'Active return per unit of tracking error vs Nifty 50' },
 ];
 
-const ALL_CATEGORY_LABELS: Record<string, string> = Object.fromEntries([
-  ...POPULAR_CATEGORIES.map((c) => [c.key, c.label]),
-  ...EQUITY_OPTIONS.filter((c) => c.key).map((c) => [c.key, c.label]),
-  ...DEBT_OPTIONS.filter((c) => c.key).map((c) => [c.key, c.label]),
-  ...HYBRID_OPTIONS.filter((c) => c.key).map((c) => [c.key, c.label]),
-  ...OTHER_OPTIONS.filter((c) => c.key).map((c) => [c.key, c.label]),
-]);
-
-/** Parse URL search params into FilterOptions */
 function parseSearchParams(params: URLSearchParams): FilterOptions {
   const opts: FilterOptions = {
     page: parseInt(params.get('page') || '1', 10) || 1,
@@ -147,7 +149,6 @@ function parseSearchParams(params: URLSearchParams): FilterOptions {
   return opts;
 }
 
-/** Convert FilterOptions into URLSearchParams string */
 function toSearchString(opts: FilterOptions): string {
   const p = new URLSearchParams();
   if (opts.query) p.set('q', opts.query);
@@ -182,13 +183,14 @@ export default function FundTable() {
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [reloadTick, setReloadTick] = useState(0);
-  const [showFilters, setShowFilters] = useState(false);
+  const [showRatioFilters, setShowRatioFilters] = useState(false);
+  const [density, setDensity] = useState<'comfortable' | 'compact'>('comfortable');
+  const [storageReady, setStorageReady] = useState(false);
 
   const [searchInput, setSearchInput] = useState(() => searchParams.get('q') || '');
   const debouncedQuery = useDebounce(searchInput, 300);
   const lastSyncedUrlQueryRef = useRef<string>(searchParams.get('q') || '');
 
-  // Sync only external URL 'q' changes (e.g. reset or browser back/forward) so typing is never wiped mid-debounce
   useEffect(() => {
     const urlQuery = searchParams.get('q') || '';
     if (urlQuery !== lastSyncedUrlQueryRef.current) {
@@ -197,7 +199,7 @@ export default function FundTable() {
     }
   }, [searchParams]);
 
-  // Restore saved filters from sessionStorage once on initial mount if arriving at clean dashboard
+  // Restore saved filters once on mount before initial fetch so clean '/' avoids double-fetching
   const hasRestoredRef = useRef(false);
   useEffect(() => {
     if (typeof window === 'undefined' || hasRestoredRef.current) return;
@@ -209,10 +211,11 @@ export default function FundTable() {
         router.replace(`/${savedQuery}`, { scroll: false });
       }
     }
+    setStorageReady(true);
   }, [searchParams, router]);
 
-  // Fetch schemes when options or manual retry change
   useEffect(() => {
+    if (!storageReady) return;
     let isMounted = true;
     const fetchFunds = async () => {
       setLoading(true);
@@ -237,7 +240,7 @@ export default function FundTable() {
     return () => {
       isMounted = false;
     };
-  }, [options, reloadTick]);
+  }, [options, reloadTick, storageReady]);
 
   const updateOptions = useCallback(
     (updater: (prev: FilterOptions) => FilterOptions) => {
@@ -256,7 +259,6 @@ export default function FundTable() {
     [searchParams, router]
   );
 
-  // Push debounced query to URL
   useEffect(() => {
     const currentUrlQ = searchParams.get('q') || '';
     const cleanDebounced = debouncedQuery.trim();
@@ -295,6 +297,21 @@ export default function FundTable() {
     router.replace('/', { scroll: false });
   };
 
+  const applyPreset = (preset: (typeof QUICK_PRESETS)[number]) => {
+    if (preset.id === 'all') {
+      resetFilters();
+      return;
+    }
+    updateOptions((p) => ({
+      ...p,
+      plan: preset.plan,
+      category: preset.category,
+      sortBy: preset.sortBy || 'return3Y',
+      sortOrder: preset.sortOrder || 'desc',
+      page: 1,
+    }));
+  };
+
   const handlePageChange = (nextPage: number) => {
     updateOptions((p) => ({ ...p, page: nextPage }));
     topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -302,22 +319,28 @@ export default function FundTable() {
 
   const SortIcon = ({ field }: { field: FilterOptions['sortBy'] }) => {
     if (options.sortBy !== field) {
-      return <ArrowUpDown className="w-3 h-3 text-zinc-400 inline ml-1 opacity-75 group-hover:opacity-100" />;
+      return <ArrowUpDown className="w-3 h-3 text-[#8a8f9b] inline ml-1 opacity-75 group-hover:opacity-100" />;
     }
     return options.sortOrder === 'desc' ? (
-      <ArrowDown className="w-3 h-3 text-teal-400 inline ml-1" />
+      <ArrowDown className="w-3 h-3 text-[#2ea89c] inline ml-1" />
     ) : (
-      <ArrowUp className="w-3 h-3 text-teal-400 inline ml-1" />
+      <ArrowUp className="w-3 h-3 text-[#2ea89c] inline ml-1" />
     );
   };
 
   const currentCategory = options.category || 'all';
   const currentPlan = options.plan || 'all';
 
-  const isEquitySelected = EQUITY_OPTIONS.some((o) => o.key && o.key === currentCategory);
-  const isDebtSelected = DEBT_OPTIONS.some((o) => o.key && o.key === currentCategory);
-  const isHybridSelected = HYBRID_OPTIONS.some((o) => o.key && o.key === currentCategory);
-  const isOtherSelected = OTHER_OPTIONS.some((o) => o.key && o.key === currentCategory);
+  const ratioFilterCount = useMemo(() => {
+    let count = 0;
+    if (options.minReturn1Y !== undefined) count++;
+    if (options.minReturn3Y !== undefined) count++;
+    if (options.minReturn5Y !== undefined) count++;
+    if (options.minSharpeRatio !== undefined) count++;
+    if (options.minSortinoRatio !== undefined) count++;
+    if (options.minBeta !== undefined || options.maxBeta !== undefined) count++;
+    return count;
+  }, [options]);
 
   const activeChips = useMemo(() => {
     const chips: { id: string; label: string }[] = [];
@@ -397,333 +420,231 @@ export default function FundTable() {
   const pageSize = options.pageSize || 20;
   const rangeStart = totalCount === 0 ? 0 : (page - 1) * pageSize + 1;
   const rangeEnd = Math.min(totalCount, page * pageSize);
+  const cellPad = density === 'compact' ? 'py-2 px-3' : 'py-3 px-3';
+  const stickyPad = density === 'compact' ? 'py-2 px-4' : 'py-3 px-4';
 
   return (
     <div ref={topRef} className="w-full scroll-mt-16">
-      {/* Search & Filter Header Bar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3 mb-3 sm:mb-4">
-        <div className="relative flex-1 sm:max-w-md">
-          <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            aria-label="Search mutual funds by name or scheme code"
-            placeholder="Search by fund name or code..."
-            className="bg-zinc-900/90 text-zinc-100 rounded-xl pl-10 pr-11 py-2.5 min-h-[44px] border border-zinc-700/80 outline-none focus:border-teal-500 w-full placeholder-zinc-400 text-base sm:text-sm shadow-inner transition-colors"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-          />
-          {searchInput.length > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                lastSyncedUrlQueryRef.current = '';
-                setSearchInput('');
-                updateOptions((p) => ({ ...p, query: undefined, page: 1 }));
-              }}
-              aria-label="Clear search"
-              className="absolute right-0.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center min-w-[44px] min-h-[44px] text-zinc-400 hover:text-white rounded-lg transition-colors"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          )}
-        </div>
+      {/* Quick Screen Presets */}
+      <div className="flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-2 mb-3">
+        {QUICK_PRESETS.map((preset) => {
+          const isActive =
+            preset.id === 'all'
+              ? !hasActiveFilters
+              : currentCategory === preset.category && currentPlan === (preset.plan || 'all');
 
-        {/* Mobile Sort + Filter Buttons */}
-        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 shrink-0">
-          {/* Mobile Sort Selector (replaces column headers on < md) */}
-          <div className="flex md:hidden items-center gap-1.5 flex-1 min-w-[180px]">
-            <label htmlFor="mobile-sort-select" className="sr-only">
-              Sort funds by
+          return (
+            <button
+              key={preset.id}
+              type="button"
+              onClick={() => applyPreset(preset)}
+              className={`min-h-[40px] sm:min-h-[32px] px-3 rounded-lg text-xs font-medium border whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
+                isActive
+                  ? 'bg-[#191c21] border-[#2ea89c] text-[#f2f1ec]'
+                  : 'bg-[#121417] border-[#23262d] text-[#a2a6b0] hover:text-[#f2f1ec] hover:border-[#323640]'
+              }`}
+            >
+              {preset.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Distilled Control Ribbon */}
+      <div className="p-2.5 sm:p-3 rounded-xl bg-[#0f1114] border border-[#23262d] mb-4 space-y-2.5">
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5">
+          {/* Search Input */}
+          <div className="relative flex-1 min-w-0">
+            <Search className="w-4 h-4 text-[#8a8f9b] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              aria-label="Search mutual funds by name or scheme code"
+              placeholder="Search scheme name or AMFI code..."
+              className="bg-[#121417] text-[#f2f1ec] rounded-lg pl-10 pr-11 py-2 min-h-[44px] lg:min-h-[38px] border border-[#23262d] outline-none focus:border-[#2ea89c] w-full placeholder-[#8a8f9b] text-base sm:text-sm transition-colors"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+            />
+            {searchInput.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  lastSyncedUrlQueryRef.current = '';
+                  setSearchInput('');
+                  updateOptions((p) => ({ ...p, query: undefined, page: 1 }));
+                }}
+                aria-label="Clear search"
+                className="absolute right-0.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center min-w-[44px] min-h-[44px] lg:min-h-[38px] text-[#8a8f9b] hover:text-[#f2f1ec] rounded-lg transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          {/* Inline Plan Segmented Control */}
+          <div
+            role="group"
+            aria-label="Filter by scheme plan"
+            className="grid grid-cols-3 sm:inline-flex bg-[#121417] border border-[#23262d] rounded-lg p-0.5 shrink-0"
+          >
+            {(['all', 'direct', 'regular'] as const).map((planKey) => (
+              <button
+                key={planKey}
+                type="button"
+                aria-pressed={currentPlan === planKey}
+                onClick={() =>
+                  updateOptions((p) => ({
+                    ...p,
+                    plan: planKey === 'all' ? undefined : planKey,
+                    page: 1,
+                  }))
+                }
+                className={`min-h-[42px] lg:min-h-[34px] [@media(pointer:coarse)]:min-h-[44px] px-3 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                  currentPlan === planKey
+                    ? 'bg-[#191c21] text-[#f2f1ec] border border-[#323640]'
+                    : 'text-[#a2a6b0] hover:text-[#f2f1ec] border border-transparent'
+                }`}
+              >
+                {planKey === 'all' ? 'All Plans' : planKey === 'direct' ? 'Direct' : 'Regular'}
+              </button>
+            ))}
+          </div>
+
+          {/* Single Grouped Category Selector */}
+          <div className="sm:min-w-[210px] shrink-0">
+            <label htmlFor="filter-cat-grouped" className="sr-only">
+              Filter by fund category
             </label>
             <select
-              id="mobile-sort-select"
-              value={options.sortBy || 'return3Y'}
-              onChange={(e) => handleSort(e.target.value as NonNullable<FilterOptions['sortBy']>)}
-              className="flex-1 min-h-[44px] bg-zinc-900/90 text-zinc-200 rounded-xl px-3 border border-zinc-700/80 text-base sm:text-xs font-medium outline-none focus:border-teal-500"
-            >
-              {SORT_FIELDS.map((field) => (
-                <option key={field.key} value={field.key}>
-                  Sort: {field.label}
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              onClick={() =>
+              id="filter-cat-grouped"
+              value={currentCategory}
+              onChange={(e) =>
                 updateOptions((p) => ({
                   ...p,
-                  sortOrder: p.sortOrder === 'desc' ? 'asc' : 'desc',
+                  category: e.target.value === 'all' ? undefined : e.target.value,
                   page: 1,
                 }))
               }
-              aria-label={`Toggle sort order, currently ${options.sortOrder === 'asc' ? 'ascending' : 'descending'}`}
-              className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl border border-zinc-700/80 bg-zinc-900/90 text-teal-400 hover:bg-zinc-800 transition-colors"
-              title={options.sortOrder === 'asc' ? 'Ascending' : 'Descending'}
+              className={`w-full min-h-[44px] lg:min-h-[38px] rounded-lg px-3 border outline-none text-base sm:text-xs font-medium transition-colors ${
+                currentCategory !== 'all'
+                  ? 'bg-[#191c21] border-[#2ea89c] text-[#f2f1ec]'
+                  : 'bg-[#121417] border-[#23262d] text-[#a2a6b0] hover:border-[#323640]'
+              }`}
             >
-              {options.sortOrder === 'asc' ? <ArrowUp className="w-4 h-4" /> : <ArrowDown className="w-4 h-4" />}
-            </button>
+              <option value="all">Category: All</option>
+              <optgroup label="Equity">
+                {EQUITY_OPTIONS.map((opt) => (
+                  <option key={opt.key} value={opt.key}>
+                    {opt.label}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="Debt & Fixed Income">
+                {DEBT_OPTIONS.map((opt) => (
+                  <option key={opt.key} value={opt.key}>
+                    {opt.label}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="Hybrid">
+                {HYBRID_OPTIONS.map((opt) => (
+                  <option key={opt.key} value={opt.key}>
+                    {opt.label}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="Passive & Others">
+                {OTHER_OPTIONS.map((opt) => (
+                  <option key={opt.key} value={opt.key}>
+                    {opt.label}
+                  </option>
+                ))}
+              </optgroup>
+            </select>
           </div>
 
-          <div className="flex items-center gap-2">
+          {/* Mobile Sort + Ratio Filters + Reset */}
+          <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2 shrink-0">
+            <div className="flex md:hidden items-center gap-1.5 flex-1 min-w-[170px]">
+              <label htmlFor="mobile-sort-select" className="sr-only">
+                Sort funds by
+              </label>
+              <select
+                id="mobile-sort-select"
+                value={options.sortBy || 'return3Y'}
+                onChange={(e) => handleSort(e.target.value as NonNullable<FilterOptions['sortBy']>)}
+                className="flex-1 min-h-[44px] bg-[#121417] text-[#f2f1ec] rounded-lg px-3 border border-[#23262d] text-base sm:text-xs font-medium outline-none focus:border-[#2ea89c]"
+              >
+                {SORT_FIELDS.map((field) => (
+                  <option key={field.key} value={field.key}>
+                    Sort: {field.label}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() =>
+                  updateOptions((p) => ({
+                    ...p,
+                    sortOrder: p.sortOrder === 'desc' ? 'asc' : 'desc',
+                    page: 1,
+                  }))
+                }
+                aria-label={`Toggle sort order, currently ${options.sortOrder === 'asc' ? 'ascending' : 'descending'}`}
+                className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg border border-[#23262d] bg-[#121417] text-[#34b89a] hover:border-[#323640] transition-colors"
+              >
+                {options.sortOrder === 'asc' ? <ArrowUp className="w-4 h-4" /> : <ArrowDown className="w-4 h-4" />}
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowRatioFilters(!showRatioFilters)}
+              aria-expanded={showRatioFilters}
+              className={`inline-flex items-center justify-center gap-2 min-h-[44px] lg:min-h-[38px] px-3.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
+                showRatioFilters || ratioFilterCount > 0
+                  ? 'bg-[#191c21] border-[#2ea89c] text-[#f2f1ec]'
+                  : 'bg-[#121417] border-[#23262d] text-[#a2a6b0] hover:text-[#f2f1ec] hover:border-[#323640]'
+              }`}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#2ea89c]" />
+              <span>Ratio Filters</span>
+              {ratioFilterCount > 0 && (
+                <span className="bg-[#2ea89c] text-[#0c0d0f] text-[11px] font-num font-semibold px-1.5 py-0.5 rounded leading-none">
+                  {ratioFilterCount}
+                </span>
+              )}
+            </button>
+
             {hasActiveFilters && (
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex items-center justify-center space-x-1.5 min-h-[44px] sm:min-h-[38px] px-3 rounded-xl border border-zinc-700/80 bg-zinc-900/80 text-zinc-300 hover:bg-zinc-800 text-xs font-medium transition-colors shadow-sm cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] lg:min-h-[38px] px-3 rounded-lg border border-[#23262d] bg-[#121417] text-[#a2a6b0] hover:text-[#f2f1ec] hover:border-[#323640] text-xs font-medium transition-colors cursor-pointer"
                 title="Reset all filters"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Reset</span>
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => setShowFilters(!showFilters)}
-              aria-expanded={showFilters}
-              className={`inline-flex items-center justify-center space-x-2 min-h-[44px] sm:min-h-[38px] px-3.5 rounded-xl border text-xs font-semibold tracking-wide transition-all shadow-sm cursor-pointer ${
-                showFilters || hasActiveFilters
-                  ? 'bg-teal-500/15 border-teal-500/60 text-teal-300 shadow-teal-500/5'
-                  : 'bg-zinc-900/80 border-zinc-700/80 text-zinc-200 hover:bg-zinc-800'
-              }`}
-            >
-              <Filter className="w-3.5 h-3.5" />
-              <span>Filters</span>
-              {hasActiveFilters && (
-                <span className="bg-teal-400 text-zinc-950 text-[11px] font-bold px-1.5 py-0.5 rounded-full leading-none tabular-nums">
-                  {activeChips.length}
-                </span>
-              )}
-            </button>
           </div>
         </div>
-      </div>
 
-      {searchInput.trim().length === 1 && (
-        <p className="text-xs text-amber-300 mb-3">
-          Type at least 2 characters to search by fund name or scheme code.
-        </p>
-      )}
-
-      {/* Results Summary & Active Filter Chips */}
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs text-zinc-400">
-        <span className="tabular-nums" aria-live="polite">
-          {loading
-            ? 'Updating matching funds...'
-            : totalCount > 0
-              ? `Showing ${rangeStart}-${rangeEnd} of ${totalCount.toLocaleString('en-IN')} funds`
-              : '0 matching funds'}
-        </span>
-
-        {hasActiveFilters && (
-          <div className="flex flex-wrap items-center gap-1.5">
-            {activeChips.map((chip) => (
-              <button
-                key={chip.id}
-                type="button"
-                onClick={() => handleClearChip(chip.id)}
-                className="inline-flex items-center gap-1.5 min-h-[34px] sm:min-h-[28px] px-2.5 py-1 rounded-full bg-teal-500/15 border border-teal-500/40 text-teal-200 hover:bg-teal-500/25 transition-colors text-xs cursor-pointer"
-                aria-label={`Remove filter ${chip.label}`}
-              >
-                <span>{chip.label}</span>
-                <X className="w-3 h-3" />
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Expanded Filters Panel */}
-      {showFilters && (
-        <div className="space-y-4 mb-5 p-3.5 sm:p-5 bg-zinc-900/85 rounded-2xl border border-zinc-800/90 shadow-2xl backdrop-blur-xl">
-          {/* Top Row: Plan Selector & Popular Categories */}
-          <div className="space-y-3 pb-3.5 border-b border-zinc-800/80">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-zinc-400 text-[11px] font-bold uppercase tracking-wider mr-1">Plan:</span>
-              {(['all', 'direct', 'regular'] as const).map((planKey) => (
-                <button
-                  key={planKey}
-                  type="button"
-                  onClick={() =>
-                    updateOptions((p) => ({
-                      ...p,
-                      plan: planKey === 'all' ? undefined : planKey,
-                      page: 1,
-                    }))
-                  }
-                  className={`min-h-[44px] sm:min-h-[32px] px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
-                    currentPlan === planKey
-                      ? 'bg-teal-500/20 border-teal-500/60 text-teal-200 shadow-sm'
-                      : 'bg-zinc-800/60 border-zinc-700/60 text-zinc-300 hover:text-white hover:bg-zinc-700/40'
-                  }`}
-                >
-                  {planKey === 'all' ? 'All Plans' : planKey === 'direct' ? 'Direct Plan' : 'Regular Plan'}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 pt-0.5">
-              <span className="text-zinc-400 text-[11px] font-bold uppercase tracking-wider mr-1">Popular:</span>
-              {POPULAR_CATEGORIES.map((pop) => (
-                <button
-                  key={pop.key}
-                  type="button"
-                  onClick={() =>
-                    updateOptions((p) => ({
-                      ...p,
-                      category: pop.key === 'all' ? undefined : pop.key,
-                      page: 1,
-                    }))
-                  }
-                  className={`min-h-[44px] sm:min-h-[32px] px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
-                    currentCategory === pop.key
-                      ? 'bg-teal-500/20 border-teal-500/60 text-teal-200 shadow-sm'
-                      : 'bg-zinc-800/60 border-zinc-700/60 text-zinc-300 hover:text-white hover:bg-zinc-700/40'
-                  }`}
-                >
-                  {pop.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Middle Row: Categorized Category Dropdowns */}
-          <div>
-            <p className="text-zinc-400 text-[11px] font-bold uppercase tracking-wider mb-2">
-              Browse Categories
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="flex flex-col space-y-1">
-                <label htmlFor="filter-cat-equity" className="text-zinc-300 text-xs font-medium">
-                  Equity Categories
-                </label>
-                <select
-                  id="filter-cat-equity"
-                  className={`min-h-[44px] sm:min-h-[36px] bg-zinc-800/90 text-zinc-200 rounded-lg px-2.5 py-1.5 border outline-none text-base sm:text-xs transition-colors ${
-                    isEquitySelected
-                      ? 'border-teal-500/60 text-teal-200 bg-teal-500/10'
-                      : 'border-zinc-700/80 hover:border-zinc-600'
-                  }`}
-                  value={isEquitySelected ? currentCategory : ''}
-                  onChange={(e) =>
-                    updateOptions((p) => ({
-                      ...p,
-                      category: e.target.value || undefined,
-                      page: 1,
-                    }))
-                  }
-                >
-                  {EQUITY_OPTIONS.map((opt) => (
-                    <option key={opt.key} value={opt.key}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="flex flex-col space-y-1">
-                <label htmlFor="filter-cat-debt" className="text-zinc-300 text-xs font-medium">
-                  Debt &amp; Fixed Income
-                </label>
-                <select
-                  id="filter-cat-debt"
-                  className={`min-h-[44px] sm:min-h-[36px] bg-zinc-800/90 text-zinc-200 rounded-lg px-2.5 py-1.5 border outline-none text-base sm:text-xs transition-colors ${
-                    isDebtSelected
-                      ? 'border-teal-500/60 text-teal-200 bg-teal-500/10'
-                      : 'border-zinc-700/80 hover:border-zinc-600'
-                  }`}
-                  value={isDebtSelected ? currentCategory : ''}
-                  onChange={(e) =>
-                    updateOptions((p) => ({
-                      ...p,
-                      category: e.target.value || undefined,
-                      page: 1,
-                    }))
-                  }
-                >
-                  {DEBT_OPTIONS.map((opt) => (
-                    <option key={opt.key} value={opt.key}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="flex flex-col space-y-1">
-                <label htmlFor="filter-cat-hybrid" className="text-zinc-300 text-xs font-medium">
-                  Hybrid Categories
-                </label>
-                <select
-                  id="filter-cat-hybrid"
-                  className={`min-h-[44px] sm:min-h-[36px] bg-zinc-800/90 text-zinc-200 rounded-lg px-2.5 py-1.5 border outline-none text-base sm:text-xs transition-colors ${
-                    isHybridSelected
-                      ? 'border-teal-500/60 text-teal-200 bg-teal-500/10'
-                      : 'border-zinc-700/80 hover:border-zinc-600'
-                  }`}
-                  value={isHybridSelected ? currentCategory : ''}
-                  onChange={(e) =>
-                    updateOptions((p) => ({
-                      ...p,
-                      category: e.target.value || undefined,
-                      page: 1,
-                    }))
-                  }
-                >
-                  {HYBRID_OPTIONS.map((opt) => (
-                    <option key={opt.key} value={opt.key}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="flex flex-col space-y-1">
-                <label htmlFor="filter-cat-other" className="text-zinc-300 text-xs font-medium">
-                  Passive &amp; Others
-                </label>
-                <select
-                  id="filter-cat-other"
-                  className={`min-h-[44px] sm:min-h-[36px] bg-zinc-800/90 text-zinc-200 rounded-lg px-2.5 py-1.5 border outline-none text-base sm:text-xs transition-colors ${
-                    isOtherSelected
-                      ? 'border-teal-500/60 text-teal-200 bg-teal-500/10'
-                      : 'border-zinc-700/80 hover:border-zinc-600'
-                  }`}
-                  value={isOtherSelected ? currentCategory : ''}
-                  onChange={(e) =>
-                    updateOptions((p) => ({
-                      ...p,
-                      category: e.target.value || undefined,
-                      page: 1,
-                    }))
-                  }
-                >
-                  {OTHER_OPTIONS.map((opt) => (
-                    <option key={opt.key} value={opt.key}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          </div>
-
-          {/* Bottom Row: Return & Risk Metric Filters */}
-          <div className="pt-3 border-t border-zinc-800/80">
-            <p className="text-zinc-400 text-[11px] font-bold uppercase tracking-wider mb-2">
-              Performance &amp; Risk Thresholds
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        {/* Collapsible Ratio & Return Thresholds */}
+        {showRatioFilters && (
+          <div className="pt-3 border-t border-[#23262d]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5">
               {[
                 { id: 'filter-r1y', label: 'Min 1Y Return', val: options.minReturn1Y, key: 'minReturn1Y' as const },
                 { id: 'filter-r3y', label: 'Min 3Y Return', val: options.minReturn3Y, key: 'minReturn3Y' as const },
                 { id: 'filter-r5y', label: 'Min 5Y Return', val: options.minReturn5Y, key: 'minReturn5Y' as const },
               ].map((item) => (
                 <div key={item.id} className="flex flex-col space-y-1">
-                  <label htmlFor={item.id} className="text-zinc-300 text-xs">
+                  <label htmlFor={item.id} className="text-[#a2a6b0] text-xs">
                     {item.label}
                   </label>
                   <select
                     id={item.id}
-                    className="min-h-[44px] sm:min-h-[36px] bg-zinc-800 text-zinc-100 rounded-lg px-2.5 py-1.5 border border-zinc-700/80 outline-none text-base sm:text-xs"
+                    className="min-h-[44px] sm:min-h-[36px] bg-[#121417] text-[#f2f1ec] rounded-lg px-2.5 py-1.5 border border-[#23262d] focus:border-[#2ea89c] outline-none text-base sm:text-xs font-num"
                     onChange={(e) =>
                       updateOptions((p) => ({
                         ...p,
@@ -746,12 +667,12 @@ export default function FundTable() {
               ))}
 
               <div className="flex flex-col space-y-1">
-                <label htmlFor="filter-sharpe" className="text-zinc-300 text-xs">
+                <label htmlFor="filter-sharpe" className="text-[#a2a6b0] text-xs">
                   Min Sharpe
                 </label>
                 <select
                   id="filter-sharpe"
-                  className="min-h-[44px] sm:min-h-[36px] bg-zinc-800 text-zinc-100 rounded-lg px-2.5 py-1.5 border border-zinc-700/80 outline-none text-base sm:text-xs"
+                  className="min-h-[44px] sm:min-h-[36px] bg-[#121417] text-[#f2f1ec] rounded-lg px-2.5 py-1.5 border border-[#23262d] focus:border-[#2ea89c] outline-none text-base sm:text-xs font-num"
                   onChange={(e) =>
                     updateOptions((p) => ({
                       ...p,
@@ -770,12 +691,12 @@ export default function FundTable() {
               </div>
 
               <div className="flex flex-col space-y-1">
-                <label htmlFor="filter-sortino" className="text-zinc-300 text-xs">
+                <label htmlFor="filter-sortino" className="text-[#a2a6b0] text-xs">
                   Min Sortino
                 </label>
                 <select
                   id="filter-sortino"
-                  className="min-h-[44px] sm:min-h-[36px] bg-zinc-800 text-zinc-100 rounded-lg px-2.5 py-1.5 border border-zinc-700/80 outline-none text-base sm:text-xs"
+                  className="min-h-[44px] sm:min-h-[36px] bg-[#121417] text-[#f2f1ec] rounded-lg px-2.5 py-1.5 border border-[#23262d] focus:border-[#2ea89c] outline-none text-base sm:text-xs font-num"
                   onChange={(e) =>
                     updateOptions((p) => ({
                       ...p,
@@ -794,12 +715,12 @@ export default function FundTable() {
               </div>
 
               <div className="flex flex-col space-y-1">
-                <label htmlFor="filter-beta" className="text-zinc-300 text-xs">
-                  Beta Filter
+                <label htmlFor="filter-beta" className="text-[#a2a6b0] text-xs">
+                  Beta vs Nifty 50
                 </label>
                 <select
                   id="filter-beta"
-                  className="min-h-[44px] sm:min-h-[36px] bg-zinc-800 text-zinc-100 rounded-lg px-2.5 py-1.5 border border-zinc-700/80 outline-none text-base sm:text-xs"
+                  className="min-h-[44px] sm:min-h-[36px] bg-[#121417] text-[#f2f1ec] rounded-lg px-2.5 py-1.5 border border-[#23262d] focus:border-[#2ea89c] outline-none text-base sm:text-xs font-num"
                   onChange={(e) => {
                     const val = e.target.value;
                     updateOptions((p) => {
@@ -826,62 +747,116 @@ export default function FundTable() {
                   }
                 >
                   <option value="">Any</option>
-                  <option value="defensive">&lt; 0.8 (Defensive)</option>
-                  <option value="low">&lt; 1.0 (Low Beta)</option>
-                  <option value="high">&gt; 1.0 (High Beta)</option>
-                  <option value="aggressive">&gt; 1.2 (Aggressive)</option>
+                  <option value="defensive">&lt; 0.8 (Low Sensitivity)</option>
+                  <option value="low">&lt; 1.0 (Below Market)</option>
+                  <option value="high">&gt; 1.0 (Above Market)</option>
+                  <option value="aggressive">&gt; 1.2 (High Beta)</option>
                 </select>
               </div>
             </div>
           </div>
-        </div>
+        )}
+      </div>
+
+      {searchInput.trim().length === 1 && (
+        <p className="text-xs text-[#e0b05c] mb-3">
+          Type at least 2 characters to search by fund name or scheme code.
+        </p>
       )}
+
+      {/* Results Summary, Active Filter Chips & Density Toggle */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 mb-3.5 text-xs text-[#8a8f9b]">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-num text-[#a2a6b0]" aria-live="polite">
+            {loading
+              ? 'Updating matching schemes...'
+              : totalCount > 0
+                ? `${rangeStart}-${rangeEnd} of ${totalCount.toLocaleString('en-IN')} schemes`
+                : '0 matching schemes'}
+          </span>
+
+          {hasActiveFilters && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {activeChips.map((chip) => (
+                <button
+                  key={chip.id}
+                  type="button"
+                  onClick={() => handleClearChip(chip.id)}
+                  className="inline-flex items-center gap-1.5 min-h-[34px] sm:min-h-[26px] px-2.5 py-0.5 rounded-md bg-[#191c21] border border-[#323640] text-[#f2f1ec] hover:border-[#2ea89c] transition-colors text-xs cursor-pointer"
+                  aria-label={`Remove filter ${chip.label}`}
+                >
+                  <span>{chip.label}</span>
+                  <X className="w-3 h-3 text-[#8a8f9b]" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="hidden md:inline-flex items-center bg-[#0f1114] border border-[#23262d] rounded-lg p-0.5">
+          {(['comfortable', 'compact'] as const).map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              aria-pressed={density === mode}
+              onClick={() => setDensity(mode)}
+              className={`px-2.5 py-1 rounded text-[11px] font-medium capitalize transition-colors cursor-pointer ${
+                density === mode
+                  ? 'bg-[#191c21] text-[#f2f1ec]'
+                  : 'text-[#8a8f9b] hover:text-[#f2f1ec]'
+              }`}
+            >
+              {mode}
+            </button>
+          ))}
+        </div>
+      </div>
 
       {/* Error State Banner */}
       {errorMsg && (
         <div
           role="alert"
-          className="mb-4 p-4 rounded-2xl border border-rose-500/40 bg-rose-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          className="mb-4 p-4 rounded-xl border border-[#d96b78]/50 bg-[#d96b78]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
-          <div className="flex items-center gap-2.5 text-sm text-rose-200">
-            <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+          <div className="flex items-center gap-2.5 text-sm text-[#f2f1ec]">
+            <AlertCircle className="w-4 h-4 text-[#d96b78] shrink-0" />
             <span>{errorMsg}</span>
           </div>
           <button
             type="button"
             onClick={() => setReloadTick((t) => t + 1)}
-            className="inline-flex items-center justify-center min-h-[44px] sm:min-h-[34px] px-4 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-100 hover:bg-rose-500/30 text-xs font-semibold transition-colors cursor-pointer shrink-0"
+            className="inline-flex items-center justify-center min-h-[44px] sm:min-h-[34px] px-4 rounded-lg bg-[#191c21] border border-[#d96b78]/50 text-[#f2f1ec] hover:border-[#d96b78] text-xs font-medium transition-colors cursor-pointer shrink-0"
           >
             Retry
           </button>
         </div>
       )}
 
-      {/* Mobile Card List (< md / < 768px) */}
-      <div className="md:hidden space-y-3">
+      {/* Mobile Ledger Cards (< md / < 768px) */}
+      <div className="md:hidden space-y-2.5">
         {loading && schemes.length === 0 ? (
           Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
-              className="rounded-2xl border border-zinc-800/80 bg-zinc-950/70 p-4 animate-pulse space-y-3"
+              className="rounded-xl border border-[#23262d] bg-[#121417] p-4 animate-pulse space-y-3"
             >
-              <div className="h-4 bg-zinc-800 rounded w-3/4" />
-              <div className="h-3 bg-zinc-800/70 rounded w-1/2" />
+              <div className="h-4 bg-[#191c21] rounded w-3/4" />
+              <div className="h-3 bg-[#191c21] rounded w-1/2" />
               <div className="grid grid-cols-3 gap-2 pt-2">
-                <div className="h-10 bg-zinc-900 rounded-xl" />
-                <div className="h-10 bg-zinc-900 rounded-xl" />
-                <div className="h-10 bg-zinc-900 rounded-xl" />
+                <div className="h-10 bg-[#0f1114] rounded-lg" />
+                <div className="h-10 bg-[#0f1114] rounded-lg" />
+                <div className="h-10 bg-[#0f1114] rounded-lg" />
               </div>
             </div>
           ))
         ) : !loading && schemes.length === 0 && !errorMsg ? (
-          <div className="rounded-2xl border border-zinc-800/80 bg-zinc-950/70 p-8 text-center space-y-3">
-            <p className="text-sm text-zinc-300">No funds found matching your criteria.</p>
+          <div className="rounded-xl border border-[#23262d] bg-[#121417] p-8 text-center space-y-3">
+            <p className="text-sm text-[#a2a6b0]">No schemes match your active filters.</p>
             {hasActiveFilters && (
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-xl bg-teal-500/15 border border-teal-500/50 text-teal-200 text-xs font-semibold cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-lg bg-[#191c21] border border-[#2ea89c] text-[#f2f1ec] text-xs font-medium cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Reset all filters</span>
@@ -889,41 +864,41 @@ export default function FundTable() {
             )}
           </div>
         ) : (
-          <div className={`space-y-3 transition-opacity ${loading ? 'opacity-60' : 'opacity-100'}`}>
+          <div className={`space-y-2.5 transition-opacity ${loading ? 'opacity-60' : 'opacity-100'}`}>
             {schemes.map((scheme) => {
               const meta = parseSchemeMeta(scheme.name);
               return (
                 <article
                   key={scheme.id}
-                  className="rounded-2xl border border-zinc-800/85 bg-zinc-950/80 p-4 shadow-lg space-y-3"
+                  className="rounded-xl border border-[#23262d] bg-[#121417] p-4 space-y-3"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <Link
                         href={`/fund/${scheme.schemeCode}`}
-                        className="block font-semibold text-sm text-white hover:text-teal-400 active:text-teal-300 transition-colors leading-snug line-clamp-2"
+                        className="block font-medium text-sm text-[#f2f1ec] hover:text-[#34b89a] transition-colors leading-snug line-clamp-2"
                       >
                         {scheme.name}
                       </Link>
                       <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                         {meta.plan && (
                           <span
-                            className={`text-[11px] font-medium px-2 py-0.5 rounded-md border ${
+                            className={`text-[11px] font-medium px-2 py-0.5 rounded border ${
                               meta.plan === 'Direct'
-                                ? 'bg-teal-500/10 border-teal-500/30 text-teal-300'
-                                : 'bg-zinc-800/80 border-zinc-700 text-zinc-300'
+                                ? 'bg-[#2ea89c]/10 border-[#2ea89c]/40 text-[#34b89a]'
+                                : 'bg-[#0f1114] border-[#23262d] text-[#a2a6b0]'
                             }`}
                           >
                             {meta.plan}
                           </span>
                         )}
                         {meta.option && (
-                          <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-zinc-800/80 border border-zinc-700 text-zinc-300">
+                          <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#0f1114] border border-[#23262d] text-[#a2a6b0]">
                             {meta.option}
                           </span>
                         )}
                         {scheme.category && (
-                          <span className="text-xs text-zinc-400 truncate max-w-full">
+                          <span className="text-xs text-[#8a8f9b] truncate max-w-full">
                             {scheme.category}
                           </span>
                         )}
@@ -932,72 +907,67 @@ export default function FundTable() {
                     <ShortlistButton schemeCode={scheme.schemeCode} name={scheme.name} compact />
                   </div>
 
-                  {/* Primary Returns Grid */}
+                  {/* Primary Returns Strip */}
                   <div className="grid grid-cols-3 gap-2">
-                    <div className="rounded-xl bg-zinc-900/80 border border-zinc-800/80 px-2.5 py-2">
-                      <div className="text-[11px] text-zinc-400">1Y Ret</div>
-                      <div className={`text-sm font-semibold tabular-nums mt-0.5 ${returnColorClass(scheme.return1Y)}`}>
+                    <div className="rounded-lg bg-[#0f1114] border border-[#23262d] px-2.5 py-2">
+                      <div className="text-[11px] text-[#8a8f9b]">1Y Ret</div>
+                      <div className={`text-sm font-semibold font-num mt-0.5 ${returnColorClass(scheme.return1Y)}`}>
                         {formatPct(scheme.return1Y, true)}
                       </div>
                     </div>
-                    <div className="rounded-xl bg-zinc-900/80 border border-zinc-800/80 px-2.5 py-2">
-                      <div className="text-[11px] text-zinc-400">3Y Ret</div>
-                      <div className={`text-sm font-semibold tabular-nums mt-0.5 ${returnColorClass(scheme.return3Y)}`}>
+                    <div className="rounded-lg bg-[#0f1114] border border-[#23262d] px-2.5 py-2">
+                      <div className="text-[11px] text-[#8a8f9b]">3Y Ret</div>
+                      <div className={`text-sm font-semibold font-num mt-0.5 ${returnColorClass(scheme.return3Y)}`}>
                         {formatPct(scheme.return3Y, true)}
                       </div>
                     </div>
-                    <div className="rounded-xl bg-zinc-900/80 border border-zinc-800/80 px-2.5 py-2">
-                      <div className="text-[11px] text-zinc-400">5Y Ret</div>
-                      <div className={`text-sm font-semibold tabular-nums mt-0.5 ${returnColorClass(scheme.return5Y)}`}>
+                    <div className="rounded-lg bg-[#0f1114] border border-[#23262d] px-2.5 py-2">
+                      <div className="text-[11px] text-[#8a8f9b]">5Y Ret</div>
+                      <div className={`text-sm font-semibold font-num mt-0.5 ${returnColorClass(scheme.return5Y)}`}>
                         {formatPct(scheme.return5Y, true)}
                       </div>
                     </div>
                   </div>
 
-                  {/* Secondary Risk Summary */}
+                  {/* Risk Ratios */}
                   <div className="grid grid-cols-3 gap-2 text-xs pt-0.5">
                     <div>
-                      <span className="text-zinc-400 block text-[11px]">Sharpe</span>
-                      <span className="text-zinc-200 font-medium tabular-nums">{formatNum(scheme.sharpeRatio)}</span>
+                      <span className="text-[#8a8f9b] block text-[11px]">Sharpe</span>
+                      <span className="text-[#f2f1ec] font-medium font-num">{formatNum(scheme.sharpeRatio)}</span>
                     </div>
                     <div>
-                      <span className="text-zinc-400 block text-[11px]">Sortino</span>
-                      <span className="text-zinc-200 font-medium tabular-nums">{formatNum(scheme.sortinoRatio)}</span>
+                      <span className="text-[#8a8f9b] block text-[11px]">Sortino</span>
+                      <span className="text-[#f2f1ec] font-medium font-num">{formatNum(scheme.sortinoRatio)}</span>
                     </div>
                     <div>
-                      <span className="text-zinc-400 block text-[11px]">Alpha</span>
-                      <span className={`font-medium tabular-nums ${returnColorClass(scheme.alpha)}`}>
+                      <span className="text-[#8a8f9b] block text-[11px]">Alpha</span>
+                      <span className={`font-medium font-num ${returnColorClass(scheme.alpha)}`}>
                         {formatPct(scheme.alpha, true)}
                       </span>
                     </div>
                   </div>
 
-                  {/* Progressive Disclosure for Beta & Capture Ratios */}
-                  <details className="group border-t border-zinc-800/70 pt-2">
-                    <summary className="flex items-center justify-between text-xs text-zinc-400 hover:text-zinc-200 cursor-pointer list-none min-h-[36px]">
+                  <details className="group border-t border-[#23262d] pt-1">
+                    <summary className="flex items-center justify-between text-xs text-[#a2a6b0] hover:text-[#f2f1ec] cursor-pointer list-none min-h-[40px]">
                       <span>More risk &amp; capture ratios</span>
                       <ChevronDown className="w-4 h-4 transition-transform motion-reduce:transition-none group-open:rotate-180" />
                     </summary>
-                    <div className="grid grid-cols-2 gap-2.5 pt-2 text-xs">
-                      <div className="flex justify-between bg-zinc-900/50 rounded-lg px-2.5 py-1.5">
-                        <span className="text-zinc-400">Beta</span>
-                        <span className="text-zinc-200 tabular-nums">{formatNum(scheme.beta)}</span>
+                    <div className="grid grid-cols-2 gap-2 pb-1 text-xs">
+                      <div className="flex justify-between bg-[#0f1114] border border-[#23262d] rounded-md px-2.5 py-1.5">
+                        <span className="text-[#8a8f9b]">Beta</span>
+                        <span className="text-[#f2f1ec] font-num">{formatNum(scheme.beta)}</span>
                       </div>
-                      <div className="flex justify-between bg-zinc-900/50 rounded-lg px-2.5 py-1.5">
-                        <span className="text-zinc-400">Info Ratio</span>
-                        <span className="text-zinc-200 tabular-nums">{formatNum(scheme.informationRatio)}</span>
+                      <div className="flex justify-between bg-[#0f1114] border border-[#23262d] rounded-md px-2.5 py-1.5">
+                        <span className="text-[#8a8f9b]">Info Ratio</span>
+                        <span className="text-[#f2f1ec] font-num">{formatNum(scheme.informationRatio)}</span>
                       </div>
-                      <div className="flex justify-between bg-zinc-900/50 rounded-lg px-2.5 py-1.5">
-                        <span className="text-zinc-400">Up Capture</span>
-                        <span className="text-zinc-200 tabular-nums">
-                          {formatCapturePct(scheme.upsideCapture)}
-                        </span>
+                      <div className="flex justify-between bg-[#0f1114] border border-[#23262d] rounded-md px-2.5 py-1.5">
+                        <span className="text-[#8a8f9b]">Up Capture</span>
+                        <span className="text-[#f2f1ec] font-num">{formatCapturePct(scheme.upsideCapture)}</span>
                       </div>
-                      <div className="flex justify-between bg-zinc-900/50 rounded-lg px-2.5 py-1.5">
-                        <span className="text-zinc-400">Down Capture</span>
-                        <span className="text-zinc-200 tabular-nums">
-                          {formatCapturePct(scheme.downsideCapture)}
-                        </span>
+                      <div className="flex justify-between bg-[#0f1114] border border-[#23262d] rounded-md px-2.5 py-1.5">
+                        <span className="text-[#8a8f9b]">Down Capture</span>
+                        <span className="text-[#f2f1ec] font-num">{formatCapturePct(scheme.downsideCapture)}</span>
                       </div>
                     </div>
                   </details>
@@ -1008,18 +978,41 @@ export default function FundTable() {
         )}
       </div>
 
-      {/* Tablet & Desktop Table (>= md / >= 768px) */}
-      <div className="hidden md:block relative rounded-t-2xl border border-zinc-800/80 bg-zinc-950/60 shadow-2xl backdrop-blur-md overflow-hidden">
+      {/* Precision Financial Ledger Table (>= md / >= 768px) */}
+      <div className="hidden md:block relative rounded-t-xl border border-[#23262d] bg-[#121417] overflow-hidden">
         {loading && schemes.length > 0 && (
-          <div className="absolute top-0 inset-x-0 h-0.5 bg-teal-500/20 overflow-hidden z-30">
-            <div className="h-full w-1/3 bg-teal-400 animate-pulse" />
+          <div className="absolute top-0 inset-x-0 h-0.5 bg-[#2ea89c]/20 overflow-hidden z-30">
+            <div className="h-full w-1/3 bg-[#2ea89c] animate-pulse" />
           </div>
         )}
         <div className="overflow-x-auto custom-scrollbar max-h-[75vh]">
           <table className="w-full text-left border-collapse">
-            <thead className="sticky top-0 z-20">
-              <tr className="text-[11px] font-semibold text-zinc-300 uppercase tracking-wider bg-zinc-900 border-b border-zinc-800/90 select-none">
-                <th className="sticky left-0 bg-zinc-900 z-30 py-3.5 px-4 min-w-[260px] max-w-[340px] border-r border-zinc-800/80">
+            <thead className="sticky top-0 z-20 bg-[#0f1114]">
+              {/* Grouped Column Super-Header */}
+              <tr className="text-[10px] font-semibold uppercase tracking-[0.09em] text-[#8a8f9b] border-b border-[#23262d]">
+                <th
+                  scope="colgroup"
+                  className="sticky left-0 bg-[#0f1114] z-30 py-2 px-4 border-r border-[#23262d]"
+                >
+                  Scheme
+                </th>
+                <th scope="colgroup" colSpan={3} className="py-2 px-3 text-right border-l border-[#23262d]">
+                  Annualized Returns
+                </th>
+                <th scope="colgroup" colSpan={4} className="py-2 px-3 text-right border-l border-[#23262d]">
+                  Risk-Adjusted (vs 6% RF)
+                </th>
+                <th scope="colgroup" colSpan={3} className="py-2 px-3 text-right border-l border-[#23262d]">
+                  Nifty 50 Capture
+                </th>
+              </tr>
+
+              {/* Sortable Metric Headers */}
+              <tr className="text-[11px] font-medium text-[#a2a6b0] uppercase tracking-wider border-b border-[#23262d] select-none">
+                <th
+                  scope="col"
+                  className="sticky left-0 bg-[#0f1114] z-30 py-2.5 px-4 min-w-[270px] max-w-[350px] border-r border-[#23262d]"
+                >
                   Fund Name
                 </th>
 
@@ -1031,19 +1024,22 @@ export default function FundTable() {
                       : 'descending'
                     : 'none';
                   const groupBorder =
-                    idx === 3 || idx === 7 ? 'border-l border-zinc-800/40' : '';
+                    idx === 0 || idx === 3 || idx === 7 ? 'border-l border-[#23262d]' : '';
 
                   return (
                     <th
                       key={col.key}
+                      scope="col"
                       aria-sort={ariaSort}
-                      className={`py-2 px-2 text-right whitespace-nowrap ${groupBorder}`}
+                      className={`py-1.5 px-2 text-right whitespace-nowrap ${groupBorder}`}
                     >
                       <button
                         type="button"
                         onClick={() => handleSort(col.key)}
                         title={col.tip}
-                        className="inline-flex items-center justify-end w-full py-1.5 px-1.5 rounded-md hover:text-white hover:bg-zinc-800/60 transition-colors cursor-pointer group uppercase"
+                        className={`inline-flex items-center justify-end w-full py-1 px-1.5 rounded hover:text-[#f2f1ec] hover:bg-[#191c21] transition-colors cursor-pointer group uppercase ${
+                          isActive ? 'text-[#f2f1ec]' : ''
+                        }`}
                       >
                         <span>{col.label}</span>
                         <SortIcon field={col.key} />
@@ -1054,33 +1050,33 @@ export default function FundTable() {
               </tr>
             </thead>
             <tbody
-              className={`divide-y divide-zinc-800/50 text-[13px] transition-opacity ${
+              className={`divide-y divide-[#23262d] text-[13px] transition-opacity ${
                 loading && schemes.length > 0 ? 'opacity-60' : 'opacity-100'
               }`}
             >
               {loading && schemes.length === 0 ? (
                 Array.from({ length: 8 }).map((_, idx) => (
                   <tr key={idx} className="animate-pulse">
-                    <td className="sticky left-0 bg-zinc-950 z-10 py-3.5 px-4 border-r border-zinc-800/80">
-                      <div className="h-4 bg-zinc-800 rounded w-4/5 mb-1.5" />
-                      <div className="h-3 bg-zinc-800/70 rounded w-1/2" />
+                    <td className="sticky left-0 bg-[#121417] z-10 py-3 px-4 border-r border-[#23262d]">
+                      <div className="h-4 bg-[#191c21] rounded w-4/5 mb-1.5" />
+                      <div className="h-3 bg-[#191c21] rounded w-1/2" />
                     </td>
                     {Array.from({ length: 10 }).map((__, cIdx) => (
-                      <td key={cIdx} className="py-3.5 px-3">
-                        <div className="h-3.5 bg-zinc-800/80 rounded w-12 ml-auto" />
+                      <td key={cIdx} className="py-3 px-3">
+                        <div className="h-3.5 bg-[#191c21] rounded w-12 ml-auto" />
                       </td>
                     ))}
                   </tr>
                 ))
               ) : !loading && schemes.length === 0 && !errorMsg ? (
                 <tr>
-                  <td colSpan={11} className="py-14 text-center text-zinc-400 text-sm">
-                    <p>No funds found matching your criteria. Try loosening the filters.</p>
+                  <td colSpan={11} className="py-14 text-center text-[#a2a6b0] text-sm">
+                    <p>No schemes match your active criteria.</p>
                     {hasActiveFilters && (
                       <button
                         type="button"
                         onClick={resetFilters}
-                        className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-500/15 border border-teal-500/50 text-teal-200 hover:bg-teal-500/25 text-xs font-semibold cursor-pointer"
+                        className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#191c21] border border-[#2ea89c] text-[#f2f1ec] text-xs font-medium cursor-pointer"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                         <span>Reset all filters</span>
@@ -1092,15 +1088,16 @@ export default function FundTable() {
                 schemes.map((scheme) => {
                   const meta = parseSchemeMeta(scheme.name);
                   return (
-                    <tr key={scheme.id} className="hover:bg-zinc-900/70 transition-colors group">
-                      {/* Sticky Fund Name + Direct Shortlist */}
-                      <td className="sticky left-0 bg-zinc-950 group-hover:bg-zinc-900 z-10 py-3 px-4 border-r border-zinc-800/80 transition-colors">
+                    <tr key={scheme.id} className="hover:bg-[#191c21] transition-colors group">
+                      <td
+                        className={`sticky left-0 bg-[#121417] group-hover:bg-[#191c21] z-10 ${stickyPad} border-r border-[#23262d] transition-colors`}
+                      >
                         <div className="flex items-start justify-between gap-2.5">
                           <div className="min-w-0 flex-1">
                             <Link
                               href={`/fund/${scheme.schemeCode}`}
                               title={scheme.name}
-                              className="font-medium text-white hover:text-teal-400 group-hover:text-teal-300 transition-colors line-clamp-2 leading-snug block"
+                              className="font-medium text-[#f2f1ec] hover:text-[#34b89a] group-hover:text-[#34b89a] transition-colors line-clamp-2 leading-snug block"
                             >
                               {scheme.name}
                             </Link>
@@ -1109,20 +1106,20 @@ export default function FundTable() {
                                 <span
                                   className={`text-[10px] font-medium px-1.5 py-0.5 rounded border ${
                                     meta.plan === 'Direct'
-                                      ? 'bg-teal-500/10 border-teal-500/30 text-teal-300'
-                                      : 'bg-zinc-800 border-zinc-700 text-zinc-300'
+                                      ? 'bg-[#2ea89c]/10 border-[#2ea89c]/40 text-[#34b89a]'
+                                      : 'bg-[#0f1114] border-[#23262d] text-[#a2a6b0]'
                                   }`}
                                 >
                                   {meta.plan}
                                 </span>
                               )}
                               {meta.option && (
-                                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-zinc-800 border border-zinc-700 text-zinc-300">
+                                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[#0f1114] border border-[#23262d] text-[#a2a6b0]">
                                   {meta.option}
                                 </span>
                               )}
                               {scheme.category && (
-                                <span className="text-[11px] text-zinc-400 truncate max-w-[180px]">
+                                <span className="text-[11px] text-[#8a8f9b] truncate max-w-[180px]">
                                   {scheme.category}
                                 </span>
                               )}
@@ -1132,39 +1129,36 @@ export default function FundTable() {
                         </div>
                       </td>
 
-                      {/* Returns */}
-                      <td className={`py-3 px-3 text-right font-medium tabular-nums ${returnColorClass(scheme.return1Y)}`}>
+                      <td className={`${cellPad} text-right font-medium font-num border-l border-[#23262d] ${returnColorClass(scheme.return1Y)}`}>
                         {formatPct(scheme.return1Y, true)}
                       </td>
-                      <td className={`py-3 px-3 text-right font-medium tabular-nums ${returnColorClass(scheme.return3Y)}`}>
+                      <td className={`${cellPad} text-right font-medium font-num ${returnColorClass(scheme.return3Y)}`}>
                         {formatPct(scheme.return3Y, true)}
                       </td>
-                      <td className={`py-3 px-3 text-right font-medium tabular-nums ${returnColorClass(scheme.return5Y)}`}>
+                      <td className={`${cellPad} text-right font-medium font-num ${returnColorClass(scheme.return5Y)}`}>
                         {formatPct(scheme.return5Y, true)}
                       </td>
 
-                      {/* Ratios */}
-                      <td className="py-3 px-3 text-right text-zinc-200 tabular-nums border-l border-zinc-800/40">
+                      <td className={`${cellPad} text-right text-[#f2f1ec] font-num border-l border-[#23262d]`}>
                         {formatNum(scheme.sharpeRatio)}
                       </td>
-                      <td className="py-3 px-3 text-right text-zinc-200 tabular-nums">
+                      <td className={`${cellPad} text-right text-[#f2f1ec] font-num`}>
                         {formatNum(scheme.sortinoRatio)}
                       </td>
-                      <td className="py-3 px-3 text-right text-zinc-200 tabular-nums">
+                      <td className={`${cellPad} text-right text-[#f2f1ec] font-num`}>
                         {formatNum(scheme.beta)}
                       </td>
-                      <td className={`py-3 px-3 text-right font-medium tabular-nums ${returnColorClass(scheme.alpha)}`}>
+                      <td className={`${cellPad} text-right font-medium font-num ${returnColorClass(scheme.alpha)}`}>
                         {formatPct(scheme.alpha, true)}
                       </td>
 
-                      {/* Capture Ratios & IR */}
-                      <td className="py-3 px-3 text-right text-zinc-200 tabular-nums border-l border-zinc-800/40">
+                      <td className={`${cellPad} text-right text-[#f2f1ec] font-num border-l border-[#23262d]`}>
                         {formatCapturePct(scheme.upsideCapture)}
                       </td>
-                      <td className="py-3 px-3 text-right text-zinc-200 tabular-nums">
+                      <td className={`${cellPad} text-right text-[#f2f1ec] font-num`}>
                         {formatCapturePct(scheme.downsideCapture)}
                       </td>
-                      <td className="py-3 px-3 text-right text-zinc-200 tabular-nums">
+                      <td className={`${cellPad} text-right text-[#f2f1ec] font-num`}>
                         {formatNum(scheme.informationRatio)}
                       </td>
                     </tr>
@@ -1176,35 +1170,35 @@ export default function FundTable() {
         </div>
       </div>
 
-      {/* Shared Responsive Pagination Footer */}
-      <div className="mt-3 md:mt-0 md:rounded-b-2xl md:border-x md:border-b rounded-2xl md:rounded-t-none border border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-zinc-900/70 text-xs">
+      {/* Pagination Footer */}
+      <div className="mt-3 md:mt-0 md:rounded-b-xl md:border-x md:border-b rounded-xl md:rounded-t-none border border-[#23262d] flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-[#0f1114] text-xs">
         <div className="flex items-center justify-between w-full sm:w-auto gap-3">
           <button
             type="button"
             onClick={() => handlePageChange(Math.max(1, page - 1))}
             disabled={page <= 1}
-            className="min-h-[44px] sm:min-h-[36px] px-4 py-1.5 bg-zinc-800/90 text-zinc-200 rounded-xl font-medium disabled:opacity-40 hover:bg-zinc-700 transition-colors shadow-sm cursor-pointer disabled:cursor-not-allowed"
+            className="min-h-[44px] sm:min-h-[34px] px-4 py-1.5 bg-[#121417] border border-[#23262d] text-[#f2f1ec] rounded-lg font-medium disabled:opacity-40 hover:border-[#323640] transition-colors cursor-pointer disabled:cursor-not-allowed"
           >
             Previous
           </button>
 
-          <span className="text-zinc-300 font-medium tabular-nums">
-            Page <span className="text-white font-semibold">{page}</span> of {totalPages}
+          <span className="text-[#a2a6b0] font-num">
+            Page <span className="text-[#f2f1ec] font-semibold">{page}</span> / {totalPages}
           </span>
 
           <button
             type="button"
             onClick={() => handlePageChange(page + 1)}
             disabled={page >= totalPages}
-            className="min-h-[44px] sm:min-h-[36px] px-4 py-1.5 bg-zinc-800/90 text-zinc-200 rounded-xl font-medium disabled:opacity-40 hover:bg-zinc-700 transition-colors shadow-sm cursor-pointer disabled:cursor-not-allowed"
+            className="min-h-[44px] sm:min-h-[34px] px-4 py-1.5 bg-[#121417] border border-[#23262d] text-[#f2f1ec] rounded-lg font-medium disabled:opacity-40 hover:border-[#323640] transition-colors cursor-pointer disabled:cursor-not-allowed"
           >
             Next
           </button>
         </div>
 
         <div className="flex items-center gap-2">
-          <label htmlFor="page-size-select" className="text-zinc-400">
-            Rows per page:
+          <label htmlFor="page-size-select" className="text-[#8a8f9b]">
+            Rows:
           </label>
           <select
             id="page-size-select"
@@ -1216,7 +1210,7 @@ export default function FundTable() {
                 page: 1,
               }))
             }
-            className="min-h-[44px] sm:min-h-[32px] bg-zinc-800 text-zinc-100 rounded-lg px-2.5 py-1 border border-zinc-700/80 outline-none text-base sm:text-xs"
+            className="min-h-[44px] sm:min-h-[32px] bg-[#121417] text-[#f2f1ec] rounded-lg px-2.5 py-1 border border-[#23262d] outline-none text-base sm:text-xs font-num"
           >
             <option value={20}>20</option>
             <option value={50}>50</option>

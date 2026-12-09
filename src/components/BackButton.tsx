@@ -17,12 +17,12 @@ export default function BackButton({ fallback = '/' }: { fallback?: string }) {
   return (
     <button
       onClick={handleBack}
-      className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] bg-zinc-900 border border-zinc-800 rounded-full text-zinc-300 hover:text-white hover:border-zinc-700 transition-colors shadow-sm shrink-0 cursor-pointer"
+      className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] bg-[#121417] border border-[#23262d] rounded-lg text-[#a2a6b0] hover:text-[#f2f1ec] hover:border-[#323640] transition-colors shrink-0 cursor-pointer"
       title="Go back to previous page"
       aria-label="Go back to previous page"
       type="button"
     >
-      <ArrowLeft size={20} />
+      <ArrowLeft size={18} />
     </button>
   );
 }

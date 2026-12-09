@@ -31,7 +31,7 @@ const CompareGrowthChart = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="h-[260px] sm:h-[400px] w-full rounded-xl bg-zinc-900/70 border border-zinc-800/70 animate-pulse" />
+      <div className="h-[260px] sm:h-[400px] w-full rounded-lg bg-[#0f1114] border border-[#23262d] animate-pulse" />
     ),
   }
 );
@@ -41,7 +41,7 @@ const CompareRollingSipChart = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="h-[260px] sm:h-[380px] w-full rounded-xl bg-zinc-900/70 border border-zinc-800/70 animate-pulse" />
+      <div className="h-[260px] sm:h-[380px] w-full rounded-lg bg-[#0f1114] border border-[#23262d] animate-pulse" />
     ),
   }
 );
@@ -185,7 +185,7 @@ export default function ComparePage() {
   if (!mounted || loading) {
     return (
       <div className="flex h-[70vh] items-center justify-center" role="status" aria-label="Loading comparison">
-        <Loader2 className="w-10 h-10 text-teal-400 animate-spin" />
+        <Loader2 className="w-8 h-8 text-[#2ea89c] animate-spin" />
       </div>
     );
   }
@@ -193,20 +193,20 @@ export default function ComparePage() {
   if (shortlist.length < 2) {
     return (
       <div className="flex flex-col min-h-[70vh] items-center justify-center text-center px-1 sm:px-4">
-        <div className="w-16 h-16 bg-zinc-900 border border-zinc-800 rounded-full flex items-center justify-center mb-5">
-          <svg className="w-8 h-8 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <div className="w-14 h-14 bg-[#121417] border border-[#23262d] rounded-xl flex items-center justify-center mb-5">
+          <svg className="w-7 h-7 text-[#8a8f9b]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path
               strokeLinecap="round"
               strokeLinejoin="round"
-              strokeWidth={2}
+              strokeWidth={1.75}
               d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
             />
           </svg>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-white mb-3">
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#f2f1ec] mb-2.5">
           {shortlist.length === 0 ? 'Shortlist Empty' : 'Add One More Fund'}
         </h1>
-        <p className="text-sm sm:text-base text-zinc-400 max-w-md mb-6">
+        <p className="text-sm text-[#a2a6b0] max-w-md mb-6">
           Select at least two mutual funds from the screener or search below to compare returns and risk ratios side by side.
         </p>
         <div className="w-full max-w-md mx-auto relative z-30">
@@ -214,7 +214,7 @@ export default function ComparePage() {
         </div>
         <Link
           href="/"
-          className="mt-6 inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 bg-zinc-800 text-zinc-200 text-sm font-medium rounded-xl hover:bg-zinc-700 transition-colors"
+          className="mt-6 inline-flex items-center justify-center min-h-[44px] px-5 py-2 bg-[#191c21] border border-[#323640] text-[#f2f1ec] text-sm font-medium rounded-lg hover:border-[#2ea89c] transition-colors"
         >
           Go to Fund Screener
         </Link>
@@ -225,13 +225,13 @@ export default function ComparePage() {
   if (errorMsg) {
     return (
       <div className="max-w-2xl mx-auto py-16 px-2 sm:px-4">
-        <div role="alert" className="rounded-2xl border border-rose-500/40 bg-rose-500/10 p-6 text-center space-y-4">
-          <AlertCircle className="w-8 h-8 text-rose-400 mx-auto" />
-          <p className="text-sm sm:text-base text-rose-200">{errorMsg}</p>
+        <div role="alert" className="rounded-xl border border-[#d96b78]/50 bg-[#d96b78]/10 p-6 text-center space-y-4">
+          <AlertCircle className="w-8 h-8 text-[#d96b78] mx-auto" />
+          <p className="text-sm sm:text-base text-[#f2f1ec]">{errorMsg}</p>
           <button
             type="button"
             onClick={() => setReloadTick((t) => t + 1)}
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-100 hover:bg-rose-500/30 text-sm font-semibold cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-lg bg-[#191c21] border border-[#d96b78]/50 text-[#f2f1ec] hover:border-[#d96b78] text-sm font-medium cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" />
             <span>Retry</span>
@@ -242,18 +242,33 @@ export default function ComparePage() {
   }
 
   return (
-    <div className="w-full max-w-[1440px] mx-auto pt-2 sm:pt-6 px-0 sm:px-4 pb-16">
-      <header className="mb-6 sm:mb-8">
-        <h1 className="text-2xl sm:text-3xl font-bold text-white">Compare Funds</h1>
-        <p className="text-sm text-zinc-400 mt-1.5">
-          Side-by-side historical performance and risk comparison. Benchmark: Nifty 50 · Informational only, not investment advice.
-        </p>
+    <div className="w-full max-w-[1440px] mx-auto pb-16">
+      <header className="pb-5 mb-6 border-b border-[#23262d] flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#f2f1ec]">
+            Compare Funds
+          </h1>
+          <p className="text-sm text-[#a2a6b0] mt-1.5">
+            Side-by-side historical growth, rolling SIP XIRR, and risk-adjusted ratios.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 text-xs text-[#a2a6b0] shrink-0">
+          <span className="px-2.5 py-1 rounded-md bg-[#121417] border border-[#23262d] font-num">
+            Benchmark: Nifty 50
+          </span>
+          <span className="px-2.5 py-1 rounded-md bg-[#121417] border border-[#23262d] font-num">
+            RF: 6.00% p.a.
+          </span>
+          <span className="px-2.5 py-1 rounded-md bg-[#121417] border border-[#23262d] text-[#8a8f9b]">
+            Informational only
+          </span>
+        </div>
       </header>
 
       {/* Main Chart */}
-      <section className="bg-zinc-900/50 backdrop-blur-xl border border-zinc-800 p-4 sm:p-6 rounded-2xl shadow-lg mb-6 sm:mb-8">
-        <h2 className="text-lg sm:text-xl font-bold text-white mb-1.5">Growth of ₹10,000</h2>
-        <p className="text-zinc-400 text-sm mb-5 sm:mb-6">
+      <section className="bg-[#121417] border border-[#23262d] p-4 sm:p-6 rounded-xl mb-6 sm:mb-8">
+        <h2 className="text-base sm:text-lg font-semibold text-[#f2f1ec] mb-1">Growth of ₹10,000</h2>
+        <p className="text-[#a2a6b0] text-sm mb-5">
           Simulated investment from the latest common inception date.
         </p>
 
@@ -261,25 +276,27 @@ export default function ComparePage() {
       </section>
 
       {/* Rolling SIP Chart */}
-      <section className="bg-zinc-900/50 backdrop-blur-xl border border-zinc-800 p-4 sm:p-6 rounded-2xl shadow-lg mb-6 sm:mb-8">
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-5 sm:mb-6">
+      <section className="bg-[#121417] border border-[#23262d] p-4 sm:p-6 rounded-xl mb-6 sm:mb-8">
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-5">
           <div>
-            <h2 className="text-lg sm:text-xl font-bold text-white mb-1.5">Rolling SIP Returns (XIRR)</h2>
-            <p className="text-zinc-400 text-sm">
-              Comparing systematic investment performance over rolling {rollingDuration}-year windows.
+            <h2 className="text-base sm:text-lg font-semibold text-[#f2f1ec] mb-1">
+              Rolling SIP Returns (XIRR)
+            </h2>
+            <p className="text-[#a2a6b0] text-sm">
+              Systematic investment returns over rolling {rollingDuration}-year windows.
             </p>
           </div>
-          <div className="grid grid-cols-4 sm:flex sm:flex-wrap bg-zinc-900 border border-zinc-700/80 rounded-xl p-1 gap-1 w-full sm:w-auto shrink-0">
+          <div className="grid grid-cols-4 sm:flex sm:flex-wrap bg-[#0f1114] border border-[#23262d] rounded-lg p-0.5 gap-0.5 w-full sm:w-auto shrink-0">
             {ROLLING_DURATIONS.map((years) => (
               <button
                 key={years}
                 type="button"
                 aria-pressed={rollingDuration === years}
                 onClick={() => setRollingDuration(years)}
-                className={`min-h-[44px] md:min-h-[36px] [@media(pointer:coarse)]:min-h-[44px] px-3 sm:px-3.5 py-1 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+                className={`min-h-[44px] md:min-h-[34px] [@media(pointer:coarse)]:min-h-[44px] px-3 py-1 rounded-md text-xs font-num font-medium transition-colors cursor-pointer ${
                   rollingDuration === years
-                    ? 'bg-teal-500 text-zinc-950 font-semibold'
-                    : 'text-zinc-300 hover:text-white'
+                    ? 'bg-[#191c21] border border-[#2ea89c] text-[#f2f1ec]'
+                    : 'text-[#a2a6b0] hover:text-[#f2f1ec] border border-transparent'
                 }`}
               >
                 {years}Y
@@ -289,19 +306,19 @@ export default function ComparePage() {
         </div>
 
         {rollingComparisonStat && (
-          <div className="mb-5 sm:mb-6 p-4 bg-teal-500/10 border border-teal-500/30 rounded-xl">
-            <p className="text-teal-300 text-sm font-medium leading-relaxed">
+          <div className="mb-5 p-3.5 bg-[#0f1114] border border-[#23262d] rounded-lg">
+            <p className="text-[#a2a6b0] text-sm leading-relaxed">
               {rollingComparisonStat.equal ? (
                 <>
-                  <strong className="text-white font-semibold">{rollingComparisonStat.f1}</strong> and{' '}
-                  <strong className="text-white font-semibold">{rollingComparisonStat.f2}</strong> recorded
+                  <strong className="text-[#f2f1ec] font-medium">{rollingComparisonStat.f1}</strong> and{' '}
+                  <strong className="text-[#f2f1ec] font-medium">{rollingComparisonStat.f2}</strong> recorded
                   similar rolling XIRR across {rollingDuration}-year windows.
                 </>
               ) : (
                 <>
-                  <strong className="text-white font-semibold">{rollingComparisonStat.higher}</strong> recorded higher
-                  rolling XIRR than <strong className="text-white font-semibold">{rollingComparisonStat.lower}</strong> in{' '}
-                  <strong className="text-white font-semibold">{rollingComparisonStat.rate}%</strong> of {rollingDuration}-year
+                  <strong className="text-[#f2f1ec] font-medium">{rollingComparisonStat.higher}</strong> recorded higher
+                  rolling XIRR than <strong className="text-[#f2f1ec] font-medium">{rollingComparisonStat.lower}</strong> in{' '}
+                  <strong className="text-[#34b89a] font-num font-semibold">{rollingComparisonStat.rate}%</strong> of {rollingDuration}-year
                   rolling windows.
                 </>
               )}
@@ -310,7 +327,7 @@ export default function ComparePage() {
         )}
 
         {rollingChartData.length === 0 ? (
-          <div className="h-[260px] sm:h-[380px] flex items-center justify-center text-sm text-zinc-400 text-center px-4">
+          <div className="h-[260px] sm:h-[380px] flex items-center justify-center text-sm text-[#a2a6b0] text-center px-4">
             Not enough common historical data for a {rollingDuration}-year rolling analysis across all funds.
           </div>
         ) : (
@@ -325,9 +342,9 @@ export default function ComparePage() {
       {/* Mobile Comparison Cards (< md / 320px-767px) */}
       <section className="md:hidden space-y-3 mb-8">
         <div>
-          <h2 className="text-lg font-bold text-white">Comprehensive Metric Comparison</h2>
-          <p className="text-xs text-zinc-400 mt-1">
-            Side-by-side risk, return, and benchmark capture comparison.
+          <h2 className="text-base font-semibold text-[#f2f1ec]">Comprehensive Metric Comparison</h2>
+          <p className="text-xs text-[#8a8f9b] mt-0.5">
+            Side-by-side returns, risk ratios, and benchmark capture.
           </p>
         </div>
 
@@ -336,42 +353,39 @@ export default function ComparePage() {
           return (
             <article
               key={m.schemeCode}
-              className="rounded-2xl border border-zinc-800/85 bg-zinc-950/80 p-4 shadow-lg space-y-3"
+              className="rounded-xl border border-[#23262d] bg-[#121417] p-4 space-y-3"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <Link
-                    href={`/fund/${m.schemeCode}`}
-                    className="flex items-start gap-2.5 group"
-                  >
+                  <Link href={`/fund/${m.schemeCode}`} className="flex items-start gap-2.5 group">
                     <span
                       className="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0"
                       style={{ backgroundColor: m.color }}
                       aria-hidden="true"
                     />
-                    <span className="font-semibold text-sm text-white group-hover:text-teal-400 transition-colors leading-snug line-clamp-2">
+                    <span className="font-medium text-sm text-[#f2f1ec] group-hover:text-[#34b89a] transition-colors leading-snug line-clamp-2">
                       {m.name}
                     </span>
                   </Link>
                   <div className="flex flex-wrap items-center gap-1.5 mt-1.5 pl-5">
                     {meta.plan && (
                       <span
-                        className={`text-[11px] font-medium px-2 py-0.5 rounded-md border ${
+                        className={`text-[11px] font-medium px-2 py-0.5 rounded border ${
                           meta.plan === 'Direct'
-                            ? 'bg-teal-500/10 border-teal-500/30 text-teal-300'
-                            : 'bg-zinc-800/80 border-zinc-700 text-zinc-300'
+                            ? 'bg-[#2ea89c]/10 border-[#2ea89c]/40 text-[#34b89a]'
+                            : 'bg-[#0f1114] border-[#23262d] text-[#a2a6b0]'
                         }`}
                       >
                         {meta.plan}
                       </span>
                     )}
                     {meta.option && (
-                      <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-zinc-800/80 border border-zinc-700 text-zinc-300">
+                      <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#0f1114] border border-[#23262d] text-[#a2a6b0]">
                         {meta.option}
                       </span>
                     )}
                     {m.category && (
-                      <span className="text-xs text-zinc-400 truncate max-w-full">
+                      <span className="text-xs text-[#8a8f9b] truncate max-w-full">
                         {m.category}
                       </span>
                     )}
@@ -380,88 +394,80 @@ export default function ComparePage() {
                 <ShortlistButton schemeCode={m.schemeCode} name={m.name} compact />
               </div>
 
-              {/* Returns Strip */}
               <div className="grid grid-cols-3 gap-2">
-                <div className="rounded-xl bg-zinc-900/80 border border-zinc-800/80 px-2.5 py-2">
-                  <div className="text-[11px] text-zinc-400">1Y Ret</div>
-                  <div className={`text-sm font-semibold tabular-nums mt-0.5 ${returnColorClass(m.return1Y)}`}>
+                <div className="rounded-lg bg-[#0f1114] border border-[#23262d] px-2.5 py-2">
+                  <div className="text-[11px] text-[#8a8f9b]">1Y Ret</div>
+                  <div className={`text-sm font-semibold font-num mt-0.5 ${returnColorClass(m.return1Y)}`}>
                     {formatPct(m.return1Y, true)}
                   </div>
                 </div>
-                <div className="rounded-xl bg-zinc-900/80 border border-zinc-800/80 px-2.5 py-2">
-                  <div className="text-[11px] text-zinc-400">3Y Ret</div>
-                  <div className={`text-sm font-semibold tabular-nums mt-0.5 ${returnColorClass(m.return3Y)}`}>
+                <div className="rounded-lg bg-[#0f1114] border border-[#23262d] px-2.5 py-2">
+                  <div className="text-[11px] text-[#8a8f9b]">3Y Ret</div>
+                  <div className={`text-sm font-semibold font-num mt-0.5 ${returnColorClass(m.return3Y)}`}>
                     {formatPct(m.return3Y, true)}
                   </div>
                 </div>
-                <div className="rounded-xl bg-zinc-900/80 border border-zinc-800/80 px-2.5 py-2">
-                  <div className="text-[11px] text-zinc-400">5Y Ret</div>
-                  <div className={`text-sm font-semibold tabular-nums mt-0.5 ${returnColorClass(m.return5Y)}`}>
+                <div className="rounded-lg bg-[#0f1114] border border-[#23262d] px-2.5 py-2">
+                  <div className="text-[11px] text-[#8a8f9b]">5Y Ret</div>
+                  <div className={`text-sm font-semibold font-num mt-0.5 ${returnColorClass(m.return5Y)}`}>
                     {formatPct(m.return5Y, true)}
                   </div>
                 </div>
               </div>
 
-              {/* Inception CAGR & Max Drawdown */}
               <div className="grid grid-cols-2 gap-2">
-                <div className="rounded-xl bg-zinc-900/60 border border-zinc-800/70 px-3 py-2 flex items-center justify-between">
-                  <span className="text-xs text-zinc-400">Inception CAGR</span>
-                  <span className="text-xs font-semibold text-teal-400 tabular-nums">
+                <div className="rounded-lg bg-[#0f1114] border border-[#23262d] px-3 py-2 flex items-center justify-between">
+                  <span className="text-xs text-[#8a8f9b]">Inception CAGR</span>
+                  <span className="text-xs font-semibold text-[#34b89a] font-num">
                     {formatPctPoints(m.cagr)}
                   </span>
                 </div>
-                <div className="rounded-xl bg-zinc-900/60 border border-zinc-800/70 px-3 py-2 flex items-center justify-between">
-                  <span className="text-xs text-zinc-400">Max DD</span>
-                  <span className="text-xs font-semibold text-rose-400 tabular-nums">
+                <div className="rounded-lg bg-[#0f1114] border border-[#23262d] px-3 py-2 flex items-center justify-between">
+                  <span className="text-xs text-[#8a8f9b]">Max DD</span>
+                  <span className="text-xs font-semibold text-[#d96b78] font-num">
                     {formatPctPoints(m.maxDrawdown)}
                   </span>
                 </div>
               </div>
 
-              {/* Risk Ratios */}
               <div className="grid grid-cols-3 gap-2 text-xs pt-0.5">
                 <div>
-                  <span className="text-zinc-400 block text-[11px]">Sharpe</span>
-                  <span className="text-zinc-200 font-medium tabular-nums">{formatNum(m.sharpeRatio)}</span>
+                  <span className="text-[#8a8f9b] block text-[11px]">Sharpe</span>
+                  <span className="text-[#f2f1ec] font-medium font-num">{formatNum(m.sharpeRatio)}</span>
                 </div>
                 <div>
-                  <span className="text-zinc-400 block text-[11px]">Sortino</span>
-                  <span className="text-zinc-200 font-medium tabular-nums">{formatNum(m.sortinoRatio)}</span>
+                  <span className="text-[#8a8f9b] block text-[11px]">Sortino</span>
+                  <span className="text-[#f2f1ec] font-medium font-num">{formatNum(m.sortinoRatio)}</span>
                 </div>
                 <div>
-                  <span className="text-zinc-400 block text-[11px]">Alpha</span>
-                  <span className={`font-medium tabular-nums ${returnColorClass(m.alpha)}`}>
+                  <span className="text-[#8a8f9b] block text-[11px]">Alpha</span>
+                  <span className={`font-medium font-num ${returnColorClass(m.alpha)}`}>
                     {formatPct(m.alpha, true)}
                   </span>
                 </div>
               </div>
 
-              {/* Secondary Capture & Beta Disclosure */}
-              <details className="group border-t border-zinc-800/70 pt-1">
-                <summary className="flex items-center justify-between text-xs text-zinc-400 hover:text-zinc-200 cursor-pointer list-none min-h-[44px]">
+              <details className="group border-t border-[#23262d] pt-1">
+                <summary className="flex items-center justify-between text-xs text-[#a2a6b0] hover:text-[#f2f1ec] cursor-pointer list-none min-h-[44px]">
                   <span>More risk &amp; capture ratios</span>
                   <ChevronDown className="w-4 h-4 transition-transform motion-reduce:transition-none group-open:rotate-180" />
                 </summary>
                 <div className="grid grid-cols-2 gap-2 pb-1 text-xs">
-                  <div className="flex justify-between bg-zinc-900/50 rounded-lg px-2.5 py-2">
-                    <span className="text-zinc-400">Beta</span>
-                    <span className="text-zinc-200 tabular-nums">{formatNum(m.beta)}</span>
+                  <div className="flex justify-between bg-[#0f1114] border border-[#23262d] rounded-md px-2.5 py-2">
+                    <span className="text-[#8a8f9b]">Beta</span>
+                    <span className="text-[#f2f1ec] font-num">{formatNum(m.beta)}</span>
                   </div>
-                  <div className="flex justify-between bg-zinc-900/50 rounded-lg px-2.5 py-2">
-                    <span className="text-zinc-400">Info Ratio</span>
-                    <span className="text-zinc-200 tabular-nums">{formatNum(m.informationRatio)}</span>
+                  <div className="flex justify-between bg-[#0f1114] border border-[#23262d] rounded-md px-2.5 py-2">
+                    <span className="text-[#8a8f9b]">Info Ratio</span>
+                    <span className="text-[#f2f1ec] font-num">{formatNum(m.informationRatio)}</span>
                   </div>
-                  <div className="flex justify-between bg-zinc-900/50 rounded-lg px-2.5 py-2">
-                    <span className="text-zinc-400">Up Capture</span>
-                    <span className="text-zinc-200 tabular-nums">
-                      {formatCapturePct(m.upsideCapture)}
-                    </span>
+                  <div className="flex justify-between bg-[#0f1114] border border-[#23262d] rounded-md px-2.5 py-2">
+                    <span className="text-[#8a8f9b]">Up Capture</span>
+                    <span className="text-[#f2f1ec] font-num">{formatCapturePct(m.upsideCapture)}</span>
                   </div>
-                  <div className="flex justify-between bg-zinc-900/50 rounded-lg px-2.5 py-2">
-                    <span className="text-zinc-400">Down Capture</span>
-                    <span className="text-zinc-200 tabular-nums">
-                      {formatCapturePct(m.downsideCapture)}
-                    </span>
+                  <div className="flex justify-between bg-[#0f1114] border border-[#23262d] rounded-md px-2.5 py-2">
+                    <span className="text-[#8a8f9b]">Down Capture</span>
+                    <span className="text-[#f2f1ec] font-num">{formatCapturePct(m.downsideCapture)}</span>
                   </div>
                 </div>
               </details>
@@ -470,46 +476,63 @@ export default function ComparePage() {
         })}
       </section>
 
-      {/* Desktop & Tablet Metrics Table (>= md / >= 768px) */}
-      <section className="hidden md:block bg-zinc-900/50 backdrop-blur-xl border border-zinc-800 rounded-2xl shadow-xl overflow-hidden mb-8">
-        <div className="p-6 border-b border-zinc-800">
-          <h2 className="text-xl font-bold text-white">Comprehensive Metric Comparison</h2>
-          <p className="text-xs text-zinc-400 mt-1">
-            Side-by-side risk, return, and benchmark capture comparison.
+      {/* Desktop & Tablet Metrics Ledger (>= md / >= 768px) */}
+      <section className="hidden md:block bg-[#121417] border border-[#23262d] rounded-xl overflow-hidden mb-8">
+        <div className="p-5 sm:p-6 border-b border-[#23262d]">
+          <h2 className="text-lg font-semibold text-[#f2f1ec]">Comprehensive Metric Comparison</h2>
+          <p className="text-xs text-[#8a8f9b] mt-1">
+            Side-by-side returns, risk ratios, and Nifty 50 benchmark capture.
           </p>
         </div>
         <div className="overflow-x-auto custom-scrollbar">
           <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-zinc-900 text-zinc-300 text-xs uppercase tracking-wider border-b border-zinc-800 select-none">
-                <th className="sticky left-0 bg-zinc-900 z-20 py-3.5 px-4 min-w-[240px] max-w-[300px] font-semibold border-r border-zinc-800">
+            <thead className="bg-[#0f1114]">
+              <tr className="text-[10px] font-semibold uppercase tracking-[0.09em] text-[#8a8f9b] border-b border-[#23262d]">
+                <th scope="colgroup" className="sticky left-0 bg-[#0f1114] z-20 py-2 px-4 border-r border-[#23262d]">
+                  Scheme
+                </th>
+                <th scope="colgroup" colSpan={3} className="py-2 px-3 text-right border-l border-[#23262d]">
+                  Returns
+                </th>
+                <th scope="colgroup" colSpan={4} className="py-2 px-3 text-right border-l border-[#23262d]">
+                  Risk Ratios
+                </th>
+                <th scope="colgroup" colSpan={3} className="py-2 px-3 text-right border-l border-[#23262d]">
+                  Nifty 50 Capture
+                </th>
+                <th scope="colgroup" colSpan={2} className="py-2 px-3 text-right border-l border-[#23262d]">
+                  Since Inception
+                </th>
+              </tr>
+              <tr className="text-[#a2a6b0] text-[11px] uppercase tracking-wider border-b border-[#23262d] select-none">
+                <th scope="col" className="sticky left-0 bg-[#0f1114] z-20 py-3 px-4 min-w-[240px] max-w-[300px] font-medium border-r border-[#23262d]">
                   Fund Name
                 </th>
-                <th className="py-3.5 px-3 text-right font-semibold whitespace-nowrap">1Y Ret</th>
-                <th className="py-3.5 px-3 text-right font-semibold whitespace-nowrap">3Y Ret</th>
-                <th className="py-3.5 px-3 text-right font-semibold whitespace-nowrap">5Y Ret</th>
-                <th className="py-3.5 px-3 text-right font-semibold whitespace-nowrap border-l border-zinc-800/40">Sharpe</th>
-                <th className="py-3.5 px-3 text-right font-semibold whitespace-nowrap">Sortino</th>
-                <th className="py-3.5 px-3 text-right font-semibold whitespace-nowrap">Beta</th>
-                <th className="py-3.5 px-3 text-right font-semibold whitespace-nowrap">Alpha</th>
-                <th className="py-3.5 px-3 text-right font-semibold whitespace-nowrap border-l border-zinc-800/40">Up Cap</th>
-                <th className="py-3.5 px-3 text-right font-semibold whitespace-nowrap">Down Cap</th>
-                <th className="py-3.5 px-3 text-right font-semibold whitespace-nowrap">Info Ratio</th>
-                <th className="py-3.5 px-3 text-right font-semibold whitespace-nowrap border-l border-zinc-800/40">Max DD</th>
-                <th className="py-3.5 px-3 text-right font-semibold whitespace-nowrap">Inception CAGR</th>
+                <th scope="col" className="py-3 px-3 text-right font-medium whitespace-nowrap border-l border-[#23262d]">1Y Ret</th>
+                <th scope="col" className="py-3 px-3 text-right font-medium whitespace-nowrap">3Y Ret</th>
+                <th scope="col" className="py-3 px-3 text-right font-medium whitespace-nowrap">5Y Ret</th>
+                <th scope="col" className="py-3 px-3 text-right font-medium whitespace-nowrap border-l border-[#23262d]">Sharpe</th>
+                <th scope="col" className="py-3 px-3 text-right font-medium whitespace-nowrap">Sortino</th>
+                <th scope="col" className="py-3 px-3 text-right font-medium whitespace-nowrap">Beta</th>
+                <th scope="col" className="py-3 px-3 text-right font-medium whitespace-nowrap">Alpha</th>
+                <th scope="col" className="py-3 px-3 text-right font-medium whitespace-nowrap border-l border-[#23262d]">Up Cap</th>
+                <th scope="col" className="py-3 px-3 text-right font-medium whitespace-nowrap">Down Cap</th>
+                <th scope="col" className="py-3 px-3 text-right font-medium whitespace-nowrap">Info Ratio</th>
+                <th scope="col" className="py-3 px-3 text-right font-medium whitespace-nowrap border-l border-[#23262d]">Max DD</th>
+                <th scope="col" className="py-3 px-3 text-right font-medium whitespace-nowrap">Inception CAGR</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-800/50 text-[13px]">
+            <tbody className="divide-y divide-[#23262d] text-[13px]">
               {metrics.map((m) => {
                 const meta = parseSchemeMeta(m.name);
                 return (
-                  <tr key={m.schemeCode} className="hover:bg-zinc-900/70 transition-colors group">
-                    <td className="sticky left-0 bg-zinc-950 group-hover:bg-zinc-900 z-10 py-3 px-4 border-r border-zinc-800 transition-colors">
+                  <tr key={m.schemeCode} className="hover:bg-[#191c21] transition-colors group">
+                    <td className="sticky left-0 bg-[#121417] group-hover:bg-[#191c21] z-10 py-3 px-4 border-r border-[#23262d] transition-colors">
                       <div className="flex items-start justify-between gap-2">
                         <Link href={`/fund/${m.schemeCode}`} className="flex items-start space-x-2.5 min-w-0 flex-1">
                           <div className="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0" style={{ backgroundColor: m.color }} />
                           <div className="min-w-0">
-                            <span className="text-white font-medium group-hover:text-teal-400 transition-colors line-clamp-2">
+                            <span className="text-[#f2f1ec] font-medium group-hover:text-[#34b89a] transition-colors line-clamp-2">
                               {m.name}
                             </span>
                             <div className="flex flex-wrap items-center gap-1.5 mt-1">
@@ -517,20 +540,20 @@ export default function ComparePage() {
                                 <span
                                   className={`text-[10px] font-medium px-1.5 py-0.5 rounded border ${
                                     meta.plan === 'Direct'
-                                      ? 'bg-teal-500/10 border-teal-500/30 text-teal-300'
-                                      : 'bg-zinc-800 border-zinc-700 text-zinc-300'
+                                      ? 'bg-[#2ea89c]/10 border-[#2ea89c]/40 text-[#34b89a]'
+                                      : 'bg-[#0f1114] border-[#23262d] text-[#a2a6b0]'
                                   }`}
                                 >
                                   {meta.plan}
                                 </span>
                               )}
                               {meta.option && (
-                                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-zinc-800 border border-zinc-700 text-zinc-300">
+                                <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[#0f1114] border border-[#23262d] text-[#a2a6b0]">
                                   {meta.option}
                                 </span>
                               )}
                               {m.category && (
-                                <span className="text-[11px] text-zinc-400 truncate max-w-[160px]">
+                                <span className="text-[11px] text-[#8a8f9b] truncate max-w-[160px]">
                                   {m.category}
                                 </span>
                               )}
@@ -540,40 +563,40 @@ export default function ComparePage() {
                         <ShortlistButton schemeCode={m.schemeCode} name={m.name} compact />
                       </div>
                     </td>
-                    <td className={`py-3 px-3 text-right font-medium tabular-nums ${returnColorClass(m.return1Y)}`}>
+                    <td className={`py-3 px-3 text-right font-medium font-num border-l border-[#23262d] ${returnColorClass(m.return1Y)}`}>
                       {formatPct(m.return1Y, true)}
                     </td>
-                    <td className={`py-3 px-3 text-right font-medium tabular-nums ${returnColorClass(m.return3Y)}`}>
+                    <td className={`py-3 px-3 text-right font-medium font-num ${returnColorClass(m.return3Y)}`}>
                       {formatPct(m.return3Y, true)}
                     </td>
-                    <td className={`py-3 px-3 text-right font-medium tabular-nums ${returnColorClass(m.return5Y)}`}>
+                    <td className={`py-3 px-3 text-right font-medium font-num ${returnColorClass(m.return5Y)}`}>
                       {formatPct(m.return5Y, true)}
                     </td>
-                    <td className="py-3 px-3 text-right text-zinc-200 tabular-nums border-l border-zinc-800/40">
+                    <td className="py-3 px-3 text-right text-[#f2f1ec] font-num border-l border-[#23262d]">
                       {formatNum(m.sharpeRatio)}
                     </td>
-                    <td className="py-3 px-3 text-right text-zinc-200 tabular-nums">
+                    <td className="py-3 px-3 text-right text-[#f2f1ec] font-num">
                       {formatNum(m.sortinoRatio)}
                     </td>
-                    <td className="py-3 px-3 text-right text-zinc-200 tabular-nums">
+                    <td className="py-3 px-3 text-right text-[#f2f1ec] font-num">
                       {formatNum(m.beta)}
                     </td>
-                    <td className={`py-3 px-3 text-right font-medium tabular-nums ${returnColorClass(m.alpha)}`}>
+                    <td className={`py-3 px-3 text-right font-medium font-num ${returnColorClass(m.alpha)}`}>
                       {formatPct(m.alpha, true)}
                     </td>
-                    <td className="py-3 px-3 text-right text-zinc-200 tabular-nums border-l border-zinc-800/40">
+                    <td className="py-3 px-3 text-right text-[#f2f1ec] font-num border-l border-[#23262d]">
                       {formatCapturePct(m.upsideCapture)}
                     </td>
-                    <td className="py-3 px-3 text-right text-zinc-200 tabular-nums">
+                    <td className="py-3 px-3 text-right text-[#f2f1ec] font-num">
                       {formatCapturePct(m.downsideCapture)}
                     </td>
-                    <td className="py-3 px-3 text-right text-zinc-200 tabular-nums">
+                    <td className="py-3 px-3 text-right text-[#f2f1ec] font-num">
                       {formatNum(m.informationRatio)}
                     </td>
-                    <td className="py-3 px-3 text-right font-medium text-rose-400 tabular-nums border-l border-zinc-800/40">
+                    <td className="py-3 px-3 text-right font-medium text-[#d96b78] font-num border-l border-[#23262d]">
                       {formatPctPoints(m.maxDrawdown)}
                     </td>
-                    <td className="py-3 px-3 text-right font-semibold text-teal-400 tabular-nums">
+                    <td className="py-3 px-3 text-right font-semibold text-[#34b89a] font-num">
                       {formatPctPoints(m.cagr)}
                     </td>
                   </tr>
@@ -586,7 +609,7 @@ export default function ComparePage() {
 
       <AutoAnalysis funds={metrics} />
 
-      <p className="text-xs text-zinc-400 text-center mt-8">
+      <p className="text-xs text-[#8a8f9b] text-center mt-8">
         Benchmark: Nifty 50 (^NSEI) · Risk-free rate: 6% p.a. · Historical analytics are for educational and informational purposes only and do not constitute investment advice.
       </p>
     </div>

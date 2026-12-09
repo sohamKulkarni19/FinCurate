@@ -1,20 +1,30 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Public_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import AppShell from "@/components/AppShell";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const publicSans = Public_Sans({
+  subsets: ["latin"],
+  variable: "--font-public-sans",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  title: "FinCurate 2.0 | Mutual Fund Analytics",
-  description: "Modern, dynamic mutual fund analytics dashboard.",
+  title: "FinCurate 2.0 | Indian Mutual Fund Analytics",
+  description: "Signup-free Indian mutual fund screener, rolling XIRR analyzer, and comparison workbench.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#09090b",
+  themeColor: "#0c0d0f",
 };
 
 export default function RootLayout({
@@ -24,10 +34,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
-      <body className={`${inter.className} ${inter.variable} bg-zinc-950 text-zinc-100 antialiased selection:bg-teal-500/30 selection:text-teal-100`}>
-        <AppShell>
-          {children}
-        </AppShell>
+      <body
+        className={`${publicSans.className} ${publicSans.variable} ${jetbrainsMono.variable} bg-[#0c0d0f] text-[#f2f1ec] antialiased selection:bg-[#2ea89c]/25 selection:text-[#f2f1ec]`}
+      >
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );

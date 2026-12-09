@@ -70,7 +70,6 @@ export default function SearchAutocomplete() {
     };
   }, [debouncedQuery]);
 
-  // Click outside to close
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
@@ -90,9 +89,7 @@ export default function SearchAutocomplete() {
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (!isOpen || results.length === 0) {
-      if (e.key === 'Escape') {
-        setIsOpen(false);
-      }
+      if (e.key === 'Escape') setIsOpen(false);
       return;
     }
 
@@ -125,7 +122,7 @@ export default function SearchAutocomplete() {
       </label>
       <div className="relative group">
         <div className="absolute inset-y-0 left-3.5 flex items-center pointer-events-none">
-          <Search className="h-4 w-4 text-zinc-400 group-focus-within:text-teal-400 transition-colors" />
+          <Search className="h-4 w-4 text-[#8a8f9b] group-focus-within:text-[#2ea89c] transition-colors" />
         </div>
         <input
           id="scheme-autocomplete-input"
@@ -142,11 +139,11 @@ export default function SearchAutocomplete() {
             if (results.length > 0 || errorMsg) setIsOpen(true);
           }}
           placeholder="Search for a mutual fund (e.g. 'Parag Parikh Flexi Cap')"
-          className="w-full min-h-[44px] bg-zinc-900/60 border border-zinc-800 rounded-2xl py-3 pl-10 pr-12 text-base sm:text-sm text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500/50 transition-all shadow-sm"
+          className="w-full min-h-[44px] bg-[#121417] border border-[#23262d] rounded-lg py-2.5 pl-10 pr-12 text-base sm:text-sm text-[#f2f1ec] placeholder:text-[#8a8f9b] focus:outline-none focus:border-[#2ea89c] transition-colors"
         />
         {loading ? (
           <div className="absolute inset-y-0 right-3.5 flex items-center pointer-events-none">
-            <Loader2 className="h-4 w-4 text-teal-400 animate-spin" />
+            <Loader2 className="h-4 w-4 text-[#2ea89c] animate-spin" />
           </div>
         ) : query.length > 0 ? (
           <button
@@ -158,7 +155,7 @@ export default function SearchAutocomplete() {
               setIsOpen(false);
             }}
             aria-label="Clear search"
-            className="absolute inset-y-0 right-1 flex items-center justify-center min-w-[44px] text-zinc-400 hover:text-white rounded-xl transition-colors"
+            className="absolute inset-y-0 right-1 flex items-center justify-center min-w-[44px] text-[#8a8f9b] hover:text-[#f2f1ec] rounded-lg transition-colors cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -166,7 +163,7 @@ export default function SearchAutocomplete() {
       </div>
 
       {query.trim().length === 1 && (
-        <p className="text-xs text-amber-300 mt-1.5 text-left">
+        <p className="text-xs text-[#e0b05c] mt-1.5 text-left">
           Type at least 2 characters to search.
         </p>
       )}
@@ -174,19 +171,19 @@ export default function SearchAutocomplete() {
       {isOpen && errorMsg && (
         <div
           role="alert"
-          className="absolute z-50 w-full mt-2 bg-zinc-900 border border-rose-500/40 rounded-xl shadow-2xl p-4 text-left text-sm text-rose-200 flex items-center gap-2"
+          className="absolute z-50 w-full mt-2 bg-[#191c21] border border-[#d96b78]/50 rounded-lg shadow-lg p-4 text-left text-sm text-[#f2f1ec] flex items-center gap-2"
         >
-          <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+          <AlertCircle className="w-4 h-4 text-[#d96b78] shrink-0" />
           <span>{errorMsg}</span>
         </div>
       )}
 
       {isOpen && !errorMsg && results.length > 0 && (
-        <div className="absolute z-50 w-full mt-2 bg-zinc-900 border border-zinc-800 rounded-xl shadow-2xl overflow-hidden backdrop-blur-xl text-left">
+        <div className="absolute z-50 w-full mt-2 bg-[#191c21] border border-[#323640] rounded-lg shadow-xl overflow-hidden text-left">
           <ul
             id={listboxId}
             role="listbox"
-            className="max-h-[360px] overflow-y-auto custom-scrollbar"
+            className="max-h-[360px] overflow-y-auto custom-scrollbar divide-y divide-[#23262d]"
           >
             {results.map((scheme, idx) => {
               const isSelected = idx === activeIndex;
@@ -198,19 +195,19 @@ export default function SearchAutocomplete() {
                   aria-selected={isSelected}
                   onMouseEnter={() => setActiveIndex(idx)}
                   onClick={() => handleSelect(scheme.schemeCode)}
-                  className={`px-4 py-3 cursor-pointer border-b border-zinc-800/60 last:border-0 transition-colors ${
-                    isSelected ? 'bg-zinc-800/80' : 'hover:bg-zinc-800/50'
+                  className={`px-4 py-3 min-h-[44px] cursor-pointer transition-colors ${
+                    isSelected ? 'bg-[#121417]' : 'hover:bg-[#121417]/70'
                   }`}
                 >
-                  <div className={`font-medium text-sm ${isSelected ? 'text-teal-300' : 'text-zinc-100'}`}>
+                  <div className={`font-medium text-sm ${isSelected ? 'text-[#34b89a]' : 'text-[#f2f1ec]'}`}>
                     {scheme.name}
                   </div>
                   <div className="flex flex-wrap items-center gap-2 mt-1">
-                    <span className="text-xs bg-zinc-800 text-zinc-300 px-2 py-0.5 rounded-md tabular-nums">
+                    <span className="text-[11px] bg-[#0f1114] border border-[#23262d] text-[#a2a6b0] px-2 py-0.5 rounded font-num">
                       Code: {scheme.schemeCode}
                     </span>
                     {scheme.category && (
-                      <span className="text-xs text-zinc-400 truncate max-w-full">
+                      <span className="text-xs text-[#8a8f9b] truncate max-w-full">
                         {scheme.category}
                       </span>
                     )}
@@ -223,7 +220,7 @@ export default function SearchAutocomplete() {
       )}
 
       {isOpen && !errorMsg && results.length === 0 && !loading && query.trim().length >= 2 && (
-        <div className="absolute z-50 w-full mt-2 bg-zinc-900 border border-zinc-800 rounded-xl shadow-2xl p-4 text-center text-sm text-zinc-300">
+        <div className="absolute z-50 w-full mt-2 bg-[#191c21] border border-[#323640] rounded-lg shadow-xl p-4 text-center text-sm text-[#a2a6b0]">
           No funds found matching &quot;{query.trim()}&quot;
         </div>
       )}
